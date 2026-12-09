@@ -110,8 +110,11 @@ sealed partial class SettingsWindow : Window
 
     public void UpdatesChanged() { if (current == "about") Render(); }
 
+    static string Attribution => Strings.Language == "id" ? "Berbasis Cicada karya wquguru · Apache-2.0" : "Based on Cicada by wquguru · Apache-2.0";
+
     string? UpdateDetail()
     {
+        if (app.Updates.Feed.Length == 0 && app.Updates.Available is null) return Attribution;
         if (app.Updates.Available is { } u)
             return app.UpdateProgress is { } p ? LF("正在下载 %@：%lld%%", u.Version, (long)(p * 100))
                 : app.UpdateFailure is { } f ? (app.UpdatePageOpened ? LF("没能自动更新：%@。已打开下载页", f) : LF("没能自动更新：%@", f))
@@ -130,6 +133,7 @@ sealed partial class SettingsWindow : Window
             install.IsEnabled = app.UpdateProgress is null;
             return Ui.Row(12, Ui.LinkText(L("更新说明"), app.OpenReleaseNotes), install);
         }
+        if (app.Updates.Feed.Length == 0) return new Border();
         var check = Ui.Button(L("检查更新"), () => _ = app.CheckForUpdates(), height: 32);
         check.IsEnabled = app.UpdateCheck != L("正在检查…");
         return check;

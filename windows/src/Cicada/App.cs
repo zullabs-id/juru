@@ -165,7 +165,7 @@ sealed class Controller
         FolderExport.Retry();
         application.Activated += (_, _) => FolderExport.Retry();
         UpdateChecker.CleanDownloads();
-        if (!Paths.Dev || Environment.GetEnvironmentVariable("CICADA_UPDATE_FEED") is { Length: > 0 }) { checksUpdates = true; Updates.Start(); }
+        if (Updates.Feed.Length > 0) { checksUpdates = true; Updates.Start(); }
         var watch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         watch.Tick += (_, _) => _ = WatchEnd();
         watch.Start();

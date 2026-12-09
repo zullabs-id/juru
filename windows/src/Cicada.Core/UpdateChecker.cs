@@ -15,8 +15,7 @@ public sealed class UpdateChecker
     public static readonly TimeSpan Every = TimeSpan.FromHours(4);
     public static readonly TimeSpan Stale = TimeSpan.FromHours(1);
 
-    public string Feed { get; set; } = Environment.GetEnvironmentVariable("CICADA_UPDATE_FEED") is { Length: > 0 } f
-        ? f : "https://api.github.com/repos/wquguru/cicada/releases?per_page=20";
+    public string Feed { get; set; } = Environment.GetEnvironmentVariable("JURU_UPDATE_FEED") is { Length: > 0 } f ? f : "";
 
     public string Current { get; set; } = "0";
 

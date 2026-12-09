@@ -325,7 +325,9 @@ public sealed class ShareClient
 
     readonly string? root;
 
-    public Uri Base => Environment.GetEnvironmentVariable("CICADA_SHARE_SERVER") is { Length: > 0 } s && Uri.TryCreate(s, UriKind.Absolute, out var u)
+    public static bool Enabled => Environment.GetEnvironmentVariable("JURU_SHARE_SERVER") is { Length: > 0 };
+
+    public Uri Base => Environment.GetEnvironmentVariable("JURU_SHARE_SERVER") is { Length: > 0 } s && Uri.TryCreate(s, UriKind.Absolute, out var u)
         ? u : new Uri("https://cicada.indaloop.app");
 
     string DeviceFile => Path.Combine(root ?? Paths.Root, "share-device.json");

@@ -431,7 +431,8 @@ sealed partial class SettingsWindow : Window
         yield return fold;
         if (modelsOpen) yield return Group(ModelRows().ToArray());
         var sent = p.Id == "custom" ? host : c.Name;
-        var foot = Ui.Helper(p.Id == "ling" ? LF("听的时候，电脑里的声音会发给 %@。", sent) : L("按所选模型计费。") + LF("听的时候，电脑里的声音会发给 %@。", sent));
+        var foot = Ui.Helper(p.Id == "ling" ? LF("听的时候，电脑里的声音会发给 %@。", sent)
+            : L("按所选模型计费。") + LF("听的时候，电脑里的声音会发给 %@。", sent) + (p.Id == "gemini" ? L("用免费额度时，Google 可能用这些内容改进产品。") : ""));
         foot.Margin = new Thickness(6, 0, 0, 0);
         yield return foot;
     }
@@ -995,7 +996,7 @@ sealed partial class SettingsWindow : Window
             if (management) { keyHint = (L("这是 ZenMux 的管理 key，不能用来调用模型。请粘贴 sk-payg 开头的 key。"), null, ""); Render(); return; }
             if (owner != s.AiProvider) { keyHint = (LF("这是 %@ 的 key。", AIProvider.Named(owner).Name), owner, text); Render(); return; }
         }
-        if (text.Length > 0 && (s.AiProvider == "custom" || text.StartsWith("sk-")))
+        if (text.Length > 0 && AIProvider.Named(s.AiProvider).Takes(text))
         {
             if (!app.Key.Save(text)) return;
             keyBox.Clear();

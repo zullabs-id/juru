@@ -137,6 +137,7 @@ public sealed class AICheck
         if (k.StartsWith("sk-or-")) return ("openrouter", false);
         if (k.StartsWith("sk-payg")) return ("zenmux", false);
         if (k.StartsWith("sk-mgmt")) return ("zenmux", true);
+        if (k.StartsWith("AIza") || k.StartsWith("AQ.")) return ("gemini", false);
         return null;
     }
 
@@ -145,7 +146,8 @@ public sealed class AICheck
         JsonNode? root;
         try { root = JsonNode.Parse(json); } catch (System.Text.Json.JsonException) { return null; }
         if (root is not JsonObject o || o["data"] is not JsonArray data) return null;
-        var ids = data.OfType<JsonObject>().Select(m => m["id"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet();
+        var ids = data.OfType<JsonObject>().Select(m => m["id"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>()
+            .SelectMany(id => new[] { id, AIProvider.Bare(id) }).ToHashSet();
         return ids.Count == 0 ? null : ids;
     }
 
@@ -161,7 +163,7 @@ public sealed class AICheck
             var ins = m["input_modalities"] ?? (m["architecture"] as JsonObject)?["input_modalities"];
             if (ins is not JsonArray a) continue;
             told = true;
-            if (a.Any(x => x is JsonValue v && v.TryGetValue<string>(out var s) && s == "audio") && m["id"] is JsonValue idv && idv.TryGetValue<string>(out var id)) ids.Add(id);
+            if (a.Any(x => x is JsonValue v && v.TryGetValue<string>(out var s) && s == "audio") && m["id"] is JsonValue idv && idv.TryGetValue<string>(out var id)) ids.UnionWith([id, AIProvider.Bare(id)]);
         }
         return told ? ids : null;
     }

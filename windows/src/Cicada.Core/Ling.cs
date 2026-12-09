@@ -190,11 +190,13 @@ public sealed class LingClient
     public bool Clones => Speaks && Config.Provider.Clones;
     public bool CanHear => Usable && Hears != false && Config.HearModel.Length > 0;
     readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> noTemplateKwargs = new();
+    volatile bool googleKeyHeader;
 
     public void KeyChanged()
     {
         key.Reload();
         noTemplateKwargs.Clear();
+        googleKeyHeader = false;
         Interlocked.Increment(ref generation);
         lock (healthGate) health = new AICheck();
         KeyState = CurrentKey() is null ? KeyState.None : KeyState.Unchecked;
@@ -429,7 +431,7 @@ public sealed class LingClient
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, new Uri(new Uri(b), path));
-            if (k.Length > 0) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", k);
+            Authorize(req, k, googleKeyHeader && IsGoogle(req.RequestUri!));
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             using var res = await http.SendAsync(req, cts.Token);
             return res.StatusCode == HttpStatusCode.OK ? await res.Content.ReadAsStringAsync(cts.Token) : null;
@@ -764,42 +766,82 @@ public sealed class LingClient
         try { return JsonNode.Parse(text[a..(z + 1)]) is JsonObject; } catch (JsonException) { return false; }
     }
 
+    static bool IsGoogle(Uri url) => url.Host == "generativelanguage.googleapis.com";
+
+    public static bool GoogleKeyRefused(string error) =>
+        error.Contains("API_KEY_INVALID") || error.Contains("API key not valid") || error.Contains("valid API key") || error.Contains("API key expired")
+        || error.Contains("invalid Authorization header") || error.Contains("Invalid Auth key") || error.Contains("ACCESS_TOKEN_TYPE_UNSUPPORTED");
+
+    static void Authorize(HttpRequestMessage req, string k, bool googleHeader)
+    {
+        if (k.Length == 0) return;
+        if (googleHeader) req.Headers.TryAddWithoutValidation("x-goog-api-key", k);
+        else req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", k);
+    }
+
+    static async Task<string> ErrorText(HttpResponseMessage res, CancellationToken cancel)
+    {
+        try { return await res.Content.ReadAsStringAsync(cancel); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException) { return ""; }
+    }
+
     async Task<JsonNode> Post(Uri url, string payload, string k, double timeout, CancellationToken cancel)
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, url)
+        var google = IsGoogle(url) && k.Length > 0;
+        var header = google && googleKeyHeader;
+        for (var switched = false; ; switched = true)
         {
-            Content = new StringContent(payload, Encoding.UTF8, "application/json"),
-        };
-        if (k.Length > 0) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", k);
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        cts.CancelAfter(TimeSpan.FromSeconds(timeout));
-        HttpResponseMessage res;
-        try { res = await http.SendAsync(req, cts.Token); }
-        catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new LingException(LingException.Kind.Timeout); }
-        catch (HttpRequestException e)
-        {
-            Log.Debug($"ling: network error {e.HttpRequestError}");
-            throw new LingException(LingException.Kind.Network);
-        }
-        using (res)
-        {
-            switch (res.StatusCode)
+            using var req = new HttpRequestMessage(HttpMethod.Post, url)
             {
-                case HttpStatusCode.OK: break;
-                case HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden: throw new LingException(LingException.Kind.InvalidKey);
-                case HttpStatusCode.TooManyRequests:
-                    throw new LingException(LingException.Kind.RateLimited, 429, RetryAfterSeconds(res.Headers.RetryAfter, DateTimeOffset.UtcNow));
-                default:
-                    Log.Debug($"ling: HTTP {(int)res.StatusCode}");
-                    throw new LingException(LingException.Kind.Http, (int)res.StatusCode);
-            }
-            try
-            {
-                var text = await res.Content.ReadAsStringAsync(cts.Token);
-                return JsonNode.Parse(text) ?? throw new LingException(LingException.Kind.Parse);
-            }
+                Content = new StringContent(payload, Encoding.UTF8, "application/json"),
+            };
+            Authorize(req, k, header);
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            cts.CancelAfter(TimeSpan.FromSeconds(timeout));
+            HttpResponseMessage res;
+            try { res = await http.SendAsync(req, cts.Token); }
             catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new LingException(LingException.Kind.Timeout); }
-            catch (JsonException) { throw new LingException(LingException.Kind.Parse); }
+            catch (HttpRequestException e)
+            {
+                Log.Debug($"ling: network error {e.HttpRequestError}");
+                throw new LingException(LingException.Kind.Network);
+            }
+            using (res)
+            {
+                if (google && res.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                {
+                    var status = (int)res.StatusCode;
+                    if (status != 400 || GoogleKeyRefused(await ErrorText(res, cts.Token)))
+                    {
+                        if (switched) throw new LingException(LingException.Kind.InvalidKey);
+                        Log.Debug($"ai gemini: HTTP {status} with {(header ? "x-goog-api-key" : "Bearer")}, trying the other header");
+                        header = !header;
+                        continue;
+                    }
+                }
+                if (google && header != googleKeyHeader)
+                {
+                    googleKeyHeader = header;
+                    Log.Debug($"ai gemini: key sent as {(header ? "x-goog-api-key" : "Bearer")} from now on");
+                }
+                switch (res.StatusCode)
+                {
+                    case HttpStatusCode.OK: break;
+                    case HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden: throw new LingException(LingException.Kind.InvalidKey);
+                    case HttpStatusCode.TooManyRequests:
+                        throw new LingException(LingException.Kind.RateLimited, 429, RetryAfterSeconds(res.Headers.RetryAfter, DateTimeOffset.UtcNow));
+                    default:
+                        Log.Debug($"ling: HTTP {(int)res.StatusCode}");
+                        throw new LingException(LingException.Kind.Http, (int)res.StatusCode);
+                }
+                try
+                {
+                    var text = await res.Content.ReadAsStringAsync(cts.Token);
+                    return JsonNode.Parse(text) ?? throw new LingException(LingException.Kind.Parse);
+                }
+                catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new LingException(LingException.Kind.Timeout); }
+                catch (JsonException) { throw new LingException(LingException.Kind.Parse); }
+            }
         }
     }
 

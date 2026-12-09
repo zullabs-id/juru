@@ -193,7 +193,7 @@ sealed class Onboarding : Window
         }
         else if (step == 0)
         {
-            var other = Ui.LinkText(L("用不了 Ling？"), () => Switch("openrouter"));
+            var other = Ui.LinkText(L("用不了 Ling？"), () => Switch("gemini"));
             other.Foreground = Palette.Secondary;
             left = Ui.Row(16, Ui.Row(8, Ui.Icon(Icons.Lock, 14, Palette.Secondary), Ui.Text(L("key 加密存在这台电脑上，只发给 Ling"), 13, Palette.Secondary, wrap: false)), other);
         }
@@ -257,7 +257,7 @@ sealed class Onboarding : Window
     // MARK: 1 · 用其他服务 (OnboardingKey.swift › otherEntry)
 
     bool Other => app.Settings.AiProvider != "ling";
-    static readonly string[] Others = ["openrouter", "zenmux"];
+    static readonly string[] Others = ["gemini", "openrouter", "zenmux"];
 
     void Switch(string provider)
     {
@@ -333,7 +333,12 @@ sealed class Onboarding : Window
     {
         var text = keyBox.Password.Trim();
         if (text.Length == 0 && app.Ling.HasKey) { Go(1); return; }
-        if (!text.StartsWith("sk-")) { Status(false, L("要粘贴 sk- 开头的那串")); return; }
+        var provider = app.Ling.Provider;
+        if (text.Length == 0 || (!provider.Takes(text) && AICheck.Owner(text) is null))
+        {
+            Status(false, provider.KeyPrefix is null ? LF("粘贴 %@ 的 key", app.Ling.Config.Name) : L("要粘贴 sk- 开头的那串"));
+            return;
+        }
         if (AICheck.Owner(text) is { } whose)
         {
             var (owner, management) = whose;

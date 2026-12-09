@@ -255,6 +255,7 @@
 "仅保存在本机当前账户下，仅发送至 %@（%@）" = "Stored only for this account on this computer, sent only to %1$@ (%2$@)";
 "听的时候，电脑里的声音会发给 %@。" = "While listening, your computer's audio is sent to %@.";
 "按所选模型计费。" = "Billed by the models you choose. ";
+"用免费额度时，Google 可能用这些内容改进产品。" = " On the free tier, Google may use this content to improve its products.";
 "还不能用" = "Not yet";
 "Ming 一次识别并翻译" = "Ming recognizes and translates in one step";
 "比 Ling 晚 1–2 秒出字" = "Text appears 1–2 s later than with Ling";

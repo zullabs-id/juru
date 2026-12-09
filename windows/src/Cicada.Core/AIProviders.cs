@@ -8,9 +8,11 @@ public sealed record AIModel(string Id, string Note = "");
 public sealed record CloudVoice(string Id, string Gender);
 
 public sealed record AIProvider(string Id, string Name, string? Base, string? Site,
-    AIModel[] TextModels, AIModel[] HearModels, AIModel[] VoiceModels, CloudVoice[] Voices, bool Clones = false, double Spacing = 0.1)
+    AIModel[] TextModels, AIModel[] HearModels, AIModel[] VoiceModels, CloudVoice[] Voices, bool Clones = false, double Spacing = 0.1, string? KeyPrefix = "sk-")
 {
     public bool HasVoices => VoiceModels.Length > 0;
+
+    public bool Takes(string key) => KeyPrefix is not { } p || key.StartsWith(p);
 
     static readonly CloudVoice[] Gemini = [new("Kore", "女"), new("Aoede", "女"), new("Charon", "男"), new("Puck", "男")];
 
@@ -28,9 +30,12 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
         [new("qwen/qwen3.8-omni-flash", "没人说话时不乱写"), new("bytedance/doubao-seed-2.0-mini", "更快"), new("google/gemini-3.1-flash-lite", "最快，偶尔把杂音写成字")],
         [new("google/gemini-3.8-flash-tts", "效果和价格最均衡"), new("google/gemini-3.8-flash-lite-tts", "更省")], Gemini);
 
-    public static readonly AIProvider Custom = new("custom", "其他（兼容 OpenAI）", null, null, [], [], [], []);
+    public static readonly AIProvider GoogleAI = new("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai/", "https://aistudio.google.com/apikey",
+        [new("gemini-3.5-flash-lite", "更快、更省"), new("gemini-4-hydrogen", "更准")], [new("gemini-3.5-flash-lite")], [], [], KeyPrefix: null);
 
-    public static readonly AIProvider[] All = [Ling, OpenRouter, ZenMux, Custom];
+    public static readonly AIProvider Custom = new("custom", "其他（兼容 OpenAI）", null, null, [], [], [], [], KeyPrefix: null);
+
+    public static readonly AIProvider[] All = [Ling, GoogleAI, OpenRouter, ZenMux, Custom];
 
     public static AIProvider Named(string? id) => All.FirstOrDefault(p => p.Id == id) ?? Ling;
 
@@ -68,7 +73,9 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
         return u.Scheme == "http" && IsNearby(u.Host) ? s : null;
     }
 
-    static readonly Regex NotChat = new(@"(embed|whisper|tts|asr|transcribe|dall-e|image|moderation|realtime|sora|search|video|seedance|wan\d)");
+    static readonly Regex NotChat = new(@"(embed|whisper|tts|asr|transcribe|dall-e|image|moderation|realtime|sora|search|video|seedance|wan\d|native-audio|-live|veo-|lyria)");
+
+    public static string Bare(string id) => id.StartsWith("models/") ? id["models/".Length..] : id;
 
     public static List<string> Catalog(string json, IEnumerable<string> recommended, bool hears)
     {
@@ -78,13 +85,14 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
         if (root is JsonObject o && o["data"] is JsonArray data)
             foreach (var m in data.OfType<JsonObject>())
             {
-                if (Str(m["id"]) is not { Length: > 0 } id || id.EndsWith(":batch")) continue;
+                if (Str(m["id"]) is not { Length: > 0 } raw || raw.EndsWith(":batch")) continue;
+                var id = Bare(raw);
                 var arch = m["architecture"] as JsonObject;
                 var ins = Strs(m["input_modalities"] ?? arch?["input_modalities"]);
                 var outs = Strs(m["output_modalities"] ?? arch?["output_modalities"]);
                 if (outs.Count > 0 && !outs.Contains("text")) continue;
                 if (ins is ["audio"]) continue;
-                if (hears && !ins.Contains("audio")) continue;
+                if (hears && !ins.Contains("audio") && !(ins.Count == 0 && id.StartsWith("gemini-"))) continue;
                 if (outs.Count == 0 && NotChat.IsMatch(id)) continue;
                 ids.Add(id);
             }
@@ -115,12 +123,20 @@ public sealed record AIConfig(AIProvider Provider, string? Base, string TextMode
 
     public bool HearElsewhere => HearBase != Base;
 
+    public const int GeminiThinkingRoom = 1024;
+
     public void Shape(JsonObject body, int maxTokens, bool templateKwargs = true)
     {
         body["max_tokens"] = maxTokens;
         body["temperature"] = 0.2;
         if (IsLing) body["thinking"] = new JsonObject { ["type"] = "disabled" };
         else if (Provider.Id is "openrouter" or "zenmux") body["reasoning"] = new JsonObject { ["enabled"] = false };
+        else if (Provider.Id == "gemini")
+        {
+            body["max_tokens"] = maxTokens + GeminiThinkingRoom;
+            if (body["model"] is JsonValue m && m.TryGetValue<string>(out var id) && id.StartsWith("gemini-") && !id.Contains("flash-lite"))
+                body["reasoning_effort"] = "low";
+        }
         else if (Provider.Id == "custom" && templateKwargs) body["chat_template_kwargs"] = new JsonObject { ["enable_thinking"] = false };
     }
 
@@ -168,6 +184,7 @@ public sealed record AIConfig(AIProvider Provider, string? Base, string TextMode
                 NotesBadAddress: notesAddress.Length > 0 && notesBase is null);
         }
         static string Or(string v, AIModel[] rec) => v.Length > 0 ? v : rec[0].Id;
-        return new(p, p.Base, Or(Pick(s.AiModels), p.TextModels), Or(Pick(s.AiHearModels), p.HearModels), Or(Pick(s.AiVoiceModels), p.VoiceModels), p.Base, HearBase: p.Base);
+        var spoken = p.HasVoices ? Or(Pick(s.AiVoiceModels), p.VoiceModels) : null;
+        return new(p, p.Base, Or(Pick(s.AiModels), p.TextModels), Or(Pick(s.AiHearModels), p.HearModels), spoken, spoken is null ? null : p.Base, HearBase: p.Base);
     }
 }

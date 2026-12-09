@@ -16,7 +16,7 @@ static class Bundled
 
     public static string? Sample()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"cicada-sample-{Controller.Version}.wav");
+        var path = Path.Combine(Path.GetTempPath(), $"juru-sample-{Controller.Version}.wav");
         try
         {
             if (File.Exists(path)) return path;

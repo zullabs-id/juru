@@ -33,7 +33,7 @@
 "听到了" = "Audio detected";
 "听电脑播放的声音，不用麦克风" = "Listens to your PC's audio, not your mic";
 "听的时候" = "While listening";
-"和 Mac 版格式相同" = "Uses the same format as Cicada for Mac";
+"和 Mac 版格式相同" = "Uses the same format as {upstream} for Mac";
 "和字幕一样" = "Same as subtitles";
 "在任何程序里都能按" = "Works in any app";
 "在会议软件里把麦克风选成 CABLE Output" = "In your meeting app, set the microphone to CABLE Output";
@@ -202,7 +202,7 @@
 "会议记录留在 %@。" = "Your meetings are still in %@.";
 "会议记录和设置也删掉了。" = "Your meetings and settings were deleted too.";
 "正在卸载…" = "Uninstalling…";
-"以后再装知了还能看到；也能拷给 Mac 版" = "They come back if you install Cicada again, and the Mac app reads them too";
+"以后再装知了还能看到；也能拷给 Mac 版" = "They come back if you install Cicada again, and {upstream} for Mac reads them too";
 "留下会议记录（%@ 场）" = "Keep my meetings (%@)";
 "结束会议并卸载" = "End meeting and uninstall";
 "卸载" = "Uninstall";

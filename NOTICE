@@ -1,0 +1,62 @@
+Juru
+Copyright 2026 Zul Labs (PT Zul Labs Teknologi)
+
+Juru is a modified version of Cicada (知了) by wquguru and contributors,
+https://github.com/wquguru/cicada, used under the Apache License,
+Version 2.0 (see LICENSE). Juru is not affiliated with or endorsed by
+the Cicada project.
+
+Changes made by Zul Labs, starting from Cicada v1.11.0 (Windows port):
+
+- Named Juru, with its own icon, install folder, data folder, uninstall
+  entry, single-instance mutex, startup entry and shortcut, so it
+  installs and runs next to Cicada.
+- Indonesian user interface; text not yet translated falls back to
+  English.
+- Google Gemini as an AI service (a key from Google AI Studio), through
+  Google's OpenAI-compatible API.
+- Update checks and meeting sharing stay off unless JURU_UPDATE_FEED or
+  JURU_SHARE_SERVER names a server.
+- Notes and subtitles show in screenshots and screen sharing by default,
+  marked as visible to the other side; a setting hides them.
+- Switches and links report their state to screen readers
+  (UI Automation).
+
+Files changed by Zul Labs:
+
+  windows/src/Cicada.Cli/Program.cs
+  windows/src/Cicada.Core/AICheck.cs
+  windows/src/Cicada.Core/AIProviders.cs
+  windows/src/Cicada.Core/FolderExport.cs
+  windows/src/Cicada.Core/Ling.cs
+  windows/src/Cicada.Core/Settings.cs
+  windows/src/Cicada.Core/Setup.cs
+  windows/src/Cicada.Core/Share.cs
+  windows/src/Cicada.Core/Strings.cs
+  windows/src/Cicada.Core/Support.cs
+  windows/src/Cicada.Core/Translator.cs
+  windows/src/Cicada.Core/UpdateChecker.cs
+  windows/src/Cicada/App.cs
+  windows/src/Cicada/Assets/cicada.ico
+  windows/src/Cicada/Bundled.cs
+  windows/src/Cicada/Cicada.csproj
+  windows/src/Cicada/FolderExportViews.cs
+  windows/src/Cicada/Install.cs
+  windows/src/Cicada/MainWindow.cs
+  windows/src/Cicada/Native.cs
+  windows/src/Cicada/Onboarding.cs
+  windows/src/Cicada/Platform.cs
+  windows/src/Cicada/SettingsWindow.cs
+  windows/src/Cicada/Speaking.cs
+  windows/src/Cicada/Strings/en.lproj/Windows.strings
+  windows/src/Cicada/Strings/ja.lproj/Windows.strings
+  windows/src/Cicada/Strings/ko.lproj/Windows.strings
+  windows/src/Cicada/Ui.cs
+  windows/src/Cicada/app.manifest
+  windows/tests/Cicada.Tests/Program.cs
+
+Files added by Zul Labs:
+
+  NOTICE
+  Resources/id.lproj/Localizable.strings
+  windows/src/Cicada/Strings/id.lproj/Windows.strings

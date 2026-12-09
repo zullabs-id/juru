@@ -7,10 +7,10 @@ namespace Cicada.App;
 
 static class Install
 {
-    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Cicada");
-    public static string Exe => Path.Combine(Folder, "Cicada.exe");
-    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Cicada";
-    public const string Mutex = "com.wquguru.cicada";
+    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Juru");
+    public static string Exe => Path.Combine(Folder, "Juru.exe");
+    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Juru";
+    public const string Mutex = "com.zullabs.juru";
 
     public static string? InstalledVersion()
     {
@@ -25,7 +25,7 @@ static class Install
     {
         if (DebugServer.Send("setup quit") is null && !Running()) return;
         using var m = new Mutex(false, Mutex);
-        try { if (!m.WaitOne(TimeSpan.FromSeconds(30))) throw new IOException("Cicada didn't quit"); }
+        try { if (!m.WaitOne(TimeSpan.FromSeconds(30))) throw new IOException("Juru didn't quit"); }
         catch (AbandonedMutexException) { }
         m.ReleaseMutex();
         Log.Debug("setup: the running copy quit");
@@ -120,12 +120,12 @@ static class Install
         using var k = Registry.CurrentUser.CreateSubKey(UninstallKey);
         k.SetValue("DisplayName", SetupPlan.DisplayName);
         k.SetValue("DisplayVersion", Controller.Version);
-        k.SetValue("Publisher", "wquguru");
+        k.SetValue("Publisher", "Zul Labs");
         k.SetValue("DisplayIcon", $"{Exe},0");
         k.SetValue("InstallLocation", Folder);
         k.SetValue("UninstallString", $"\"{Exe}\" --uninstall");
         k.SetValue("QuietUninstallString", $"\"{Exe}\" --uninstall");
-        k.SetValue("URLInfoAbout", "https://cicada.indaloop.app");
+        k.SetValue("URLInfoAbout", "https://zullabs.co.id");
         k.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
         k.SetValue("EstimatedSize", (int)(new FileInfo(Exe).Length / 1024), RegistryValueKind.DWord);
         k.SetValue("NoModify", 1, RegistryValueKind.DWord);

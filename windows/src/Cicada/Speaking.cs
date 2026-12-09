@@ -151,7 +151,7 @@ static class CableInstaller
         }
         catch (Exception e) { Log.Debug($"cable: download failed {e.GetType().Name}"); return Result.DownloadFailed; }
         if (!VirtualCable.Verify(zip)) { Log.Debug("cable: package hash mismatch, not run"); return Result.BadPackage; }
-        var dir = Path.Combine(Path.GetTempPath(), "cicada-vbcable");
+        var dir = Path.Combine(Path.GetTempPath(), "juru-vbcable");
         try
         {
             if (Directory.Exists(dir)) Directory.Delete(dir, true);

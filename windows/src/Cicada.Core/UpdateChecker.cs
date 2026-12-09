@@ -38,7 +38,7 @@ public sealed class UpdateChecker
         this.remember = remember;
         http = new HttpClient(handler ?? Handler());
         http.Timeout = System.Threading.Timeout.InfiniteTimeSpan;
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Cicada-Windows");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Juru-Windows");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
@@ -146,7 +146,7 @@ public sealed class UpdateChecker
     {
         if (u.Setup is null || u.Checksums is null) throw new Failure("这个版本没有可安装的文件");
         var name = Path.GetFileName(new Uri(u.Setup).LocalPath);
-        var folder = Path.Combine(Path.GetTempPath(), $"CicadaUpdate-{u.Version}-{Guid.NewGuid():N}"[..40]);
+        var folder = Path.Combine(Path.GetTempPath(), $"JuruUpdate-{u.Version}-{Guid.NewGuid():N}"[..40]);
         Directory.CreateDirectory(folder);
         var file = Path.Combine(folder, name);
         string? expected;
@@ -179,7 +179,7 @@ public sealed class UpdateChecker
     {
         try
         {
-            foreach (var d in Directory.GetDirectories(temp ?? Path.GetTempPath(), "CicadaUpdate-*"))
+            foreach (var d in Directory.GetDirectories(temp ?? Path.GetTempPath(), "JuruUpdate-*"))
                 try { Directory.Delete(d, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }

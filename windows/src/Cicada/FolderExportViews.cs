@@ -50,7 +50,7 @@ static class FolderExportUi
     {
         var options = new List<(string Title, string? Detail, string? Path)>();
         foreach (var v in FolderExportFormat.ObsidianVaults().Take(3))
-            options.Add((LF("Obsidian 库「%@」", FolderExportFormat.LastName(v)), L("在库里新建 Cicada 文件夹"), Path.Combine(v, "Cicada")));
+            options.Add((LF("Obsidian 库「%@」", FolderExportFormat.LastName(v)), L("在库里新建 Cicada 文件夹"), Path.Combine(v, "Juru")));
         var documents = FolderExportFormat.DocumentsFolder;
         options.Add((ShortPath(documents), null, documents));
         options.Add((L("其他文件夹…"), null, null));

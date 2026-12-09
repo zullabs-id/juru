@@ -2,14 +2,14 @@ using System.Text.Json.Nodes;
 using Cicada;
 
 var args_ = args.ToList();
-if (args_.Count == 0) { Console.WriteLine("usage: cicada-cli listen|segments|roundtrip …"); return 2; }
+if (args_.Count == 0) { Console.WriteLine("usage: juru-cli listen|segments|roundtrip …"); return 2; }
 string Opt(string name, string fallback) { int i = args_.IndexOf(name); return i >= 0 && i + 1 < args_.Count ? args_[i + 1] : fallback; }
 Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), Opt("--ui", "zh-Hans"));
 var provider = Opt("--provider", "ling");
 var cliSettings = new AppSettings { Target = Opt("--target", "zh-CN"), AiProvider = provider };
 if (Opt("--hear", "") is { Length: > 0 } hearModel) cliSettings.AiHearModels[provider] = hearModel;
 if (Opt("--text", "") is { Length: > 0 } textModel) cliSettings.AiModels[provider] = textModel;
-var keyFile = Environment.GetEnvironmentVariable("CICADA_KEY_FILE")
+var keyFile = Environment.GetEnvironmentVariable("JURU_KEY_FILE")
     ?? new[] { "LiveSubs Dev", "LiveSubs" }.Select(d => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/Application Support", d,
         provider == "ling" ? "ling-api-key" : "ai-key-" + provider)).FirstOrDefault(File.Exists);
 LingClient Client() => new(new AIKey(new PlainProtector(), keyFile), config: cliSettings.AIConfig);
@@ -105,12 +105,12 @@ switch (args_[0])
     }
     case "listen":
     {
-        if (Environment.GetEnvironmentVariable("CICADA_HOME") is null)
-            Environment.SetEnvironmentVariable("CICADA_HOME", Path.Combine(Path.GetTempPath(), "cicada-cli"));
+        if (Environment.GetEnvironmentVariable("JURU_HOME") is null)
+            Environment.SetEnvironmentVariable("JURU_HOME", Path.Combine(Path.GetTempPath(), "juru-cli"));
         Log.Echo = args_.Contains("--log");
         var settings = cliSettings;
         var ling = Client();
-        if (!ling.HasKey) { Console.WriteLine($"no {provider} key (set CICADA_KEY_FILE)"); return 2; }
+        if (!ling.HasKey) { Console.WriteLine($"no {provider} key (set JURU_KEY_FILE)"); return 2; }
         Console.WriteLine($"{provider}: hear {ling.Config.HearModel}, text {ling.Config.TextModel}");
         var store = new SessionStore();
         var notes = new NotesEngine(ling, store);

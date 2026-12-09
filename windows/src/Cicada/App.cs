@@ -25,7 +25,7 @@ static class Program
                 case SetupPlan.Step.Open: Native.LetOthersTakeForeground(); Install.Launch("--opened"); return 0;
             }
         }
-        using var single = new Mutex(true, Paths.Dev ? "com.wquguru.cicada.dev" : Install.Mutex, out bool first);
+        using var single = new Mutex(true, Paths.Dev ? "com.zullabs.juru.dev" : Install.Mutex, out bool first);
         if (!first) { Native.LetOthersTakeForeground(); DebugServer.Send(args.Contains("--opened") ? "setup opened" : "show records"); return 0; }
         Controller.Arrived = args.FirstOrDefault(a => a is "--installed" or "--updated" or "--opened");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -1318,7 +1318,7 @@ sealed class Controller
 
 static class DebugServer
 {
-    static string Pipe => Paths.Dev ? "cicada-dev" : "cicada";
+    static string Pipe => Paths.Dev ? "juru-dev" : "juru";
 
     public static void Start(Controller app)
     {

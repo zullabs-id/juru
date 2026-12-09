@@ -9,6 +9,8 @@ public static class Strings
     static Dictionary<string, Plural> plurals = [];
 
     public sealed record Plural(string Format, Dictionary<string, Dictionary<string, string>> Forms);
+    public const string Brand = "Juru";
+    public const string Upstream = "Cicada";
     public static string Language { get; private set; } = "zh-Hans";
     public static CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("zh-CN");
 
@@ -33,12 +35,14 @@ public static class Strings
     static string Category(object? n) =>
         Language == "en" && n is IConvertible c && c.ToDouble(CultureInfo.InvariantCulture) == 1 ? "one" : "other";
 
-    public static string L(string key) => table.TryGetValue(key, out var v) && v.Length > 0 ? v : key;
+    static string Branded(string text) => text.Replace("知了", Brand).Replace(Upstream, Brand).Replace("{upstream}", Upstream);
+
+    public static string L(string key) => Branded(table.TryGetValue(key, out var v) && v.Length > 0 ? v : key);
 
     public static string LF(string key, params object[] args)
     {
         var plural = plurals.GetValueOrDefault(key);
-        var text = plural?.Format ?? L(key);
+        var text = plural is not null ? Branded(plural.Format) : L(key);
         var b = new StringBuilder();
         int next = 0;
         for (int i = 0; i < text.Length; i++)
@@ -52,7 +56,7 @@ public static class Strings
                 var n = at >= 0 && at < args.Length ? args[at] : null;
                 var forms = plural.Forms.GetValueOrDefault(text[(j + 2)..end]) ?? [];
                 var form = forms.GetValueOrDefault(Category(n)) ?? forms.GetValueOrDefault("other") ?? "";
-                b.Append(form.Replace("%lld", $"{n}").Replace("%ld", $"{n}").Replace("%d", $"{n}"));
+                b.Append(Branded(form).Replace("%lld", $"{n}").Replace("%ld", $"{n}").Replace("%d", $"{n}"));
                 i = end;
             }
             else if (text[i] == '%' && i + 1 < text.Length && text[i + 1] == '@')

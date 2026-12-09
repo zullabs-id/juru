@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -84,6 +86,24 @@ static class Icons
     public const string Lock = "M5.5,9 H14.5 V16.5 H5.5 Z M7.5,9 V6.5 A2.5,2.5 0 0 1 12.5,6.5 V9";
     public const string Arrow = "M4,10 H15.5 M11,5.5 L15.5,10 L11,14.5";
     public const string OpenExternal = "M8,4 H4.5 V15.5 H16 V12 M11,3.5 H16.5 V9 M16.5,3.5 L9,11";
+}
+
+sealed class LinkBlock(Action invoke) : TextBlock
+{
+    public void Invoke() => invoke();
+    protected override AutomationPeer OnCreateAutomationPeer() => new LinkPeer(this);
+}
+
+sealed class LinkPeer(TextBlock owner) : TextBlockAutomationPeer(owner), IInvokeProvider
+{
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Hyperlink;
+    public override object GetPattern(PatternInterface pattern) => pattern == PatternInterface.Invoke ? this : base.GetPattern(pattern);
+
+    public void Invoke()
+    {
+        if (!IsEnabled()) throw new System.Windows.Automation.ElementNotEnabledException();
+        Owner.Dispatcher.InvokeAsync(((LinkBlock)Owner).Invoke, System.Windows.Threading.DispatcherPriority.Input);
+    }
 }
 
 static class Ui
@@ -255,9 +275,14 @@ static class Ui
 
     public static TextBlock LinkText(string label, Action onClick, double size = 13)
     {
-        var t = Text(label, size, Palette.AccentText, wrap: false);
-        t.Cursor = Cursors.Hand;
+        var t = new LinkBlock(onClick)
+        {
+            Text = label, FontSize = size, Foreground = Palette.AccentText, FontWeight = FontWeights.Normal,
+            TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, FontFamily = Palette.Font,
+            Cursor = Cursors.Hand, Focusable = true,
+        };
         t.MouseLeftButtonDown += (_, e) => { e.Handled = true; onClick(); };
+        t.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { e.Handled = true; onClick(); } };
         t.MouseEnter += (_, _) => t.TextDecorations = TextDecorations.Underline;
         t.MouseLeave += (_, _) => t.TextDecorations = null;
         return t;
@@ -338,7 +363,8 @@ static class Ui
             HorizontalAlignment = HorizontalAlignment.Left,
         };
         AutomationName(c, label);
-        c.Click += (_, _) => { var v = c.IsChecked == true; Paint(v); changed(v); };
+        RoutedEventHandler flip = (_, _) => { var v = c.IsChecked == true; Paint(v); changed(v); };
+        c.Checked += flip; c.Unchecked += flip;
         return c;
     }
 
@@ -416,7 +442,8 @@ static class Ui
         Paint(on);
         var toggle = new ToggleButton { IsChecked = on, Content = track, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Cursor = Cursors.Hand, Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
         toggle.Template = Template(plain: false, target: typeof(ToggleButton), radius: 11);
-        toggle.Click += (_, _) => { var v = toggle.IsChecked == true; Paint(v); changed(v); };
+        RoutedEventHandler flip = (_, _) => { var v = toggle.IsChecked == true; Paint(v); changed(v); };
+        toggle.Checked += flip; toggle.Unchecked += flip;
         AutomationName(toggle, name);
         return toggle;
     }

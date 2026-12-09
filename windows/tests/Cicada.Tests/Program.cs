@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Cicada;
 
-Environment.SetEnvironmentVariable("CICADA_HOME", Path.Combine(Path.GetTempPath(), "cicada-tests-" + Environment.ProcessId));
+Environment.SetEnvironmentVariable("JURU_HOME", Path.Combine(Path.GetTempPath(), "juru-tests-" + Environment.ProcessId));
 Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), "zh-Hans");
 int passed = 0, failed = 0;
 foreach (var m in typeof(Tests).GetMethods(BindingFlags.Public | BindingFlags.Static).OrderBy(m => m.MetadataToken))
@@ -47,8 +47,8 @@ static class Tests
         Equal(SetupPlan.Step.Upgrade, SetupPlan.Decide(false, download, home, "1.3.9", "1.4.0"), "older installed: upgrade");
         Equal(SetupPlan.Step.Open, SetupPlan.Decide(false, download, home, "1.4.0", "1.4.0"), "same version: open it");
         Equal(SetupPlan.Step.Open, SetupPlan.Decide(false, download, home, "1.10.0", "1.9.0"), "never downgrade");
-        Equal("知了", SetupPlan.ShortcutName("zh-Hans"), "Chinese shortcut");
-        Equal("Cicada", SetupPlan.ShortcutName("ja"), "other languages");
+        Equal("Juru", SetupPlan.ShortcutName("zh-Hans"), "Chinese shortcut");
+        Equal("Juru", SetupPlan.ShortcutName("ja"), "other languages");
     }
 
     public static void StringsLoadFromAReader()
@@ -57,10 +57,59 @@ static class Tests
         try
         {
             Strings.Load(p => files.GetValueOrDefault(p), "en");
-            Equal("Cicada", Strings.L("知了"), "the Mac table");
+            Equal("Juru", Strings.L("知了"), "the Mac table, branded");
             Equal("Install", Strings.L("安装"), "the Windows table over it");
         }
         finally { Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), "zh-Hans"); }
+    }
+
+    public static void IndonesianFallsBackToEnglish()
+    {
+        var files = new Dictionary<string, string>
+        {
+            ["en.lproj/Localizable.strings"] = "\"开始听\" = \"Start listening\";\n\"实时纪要\" = \"Live notes\";\n\"退出知了\" = \"Quit Cicada\";",
+            ["en.lproj/Localizable.stringsdict"] = "<?xml version=\"1.0\"?>\n<!DOCTYPE plist>\n<plist version=\"1.0\"><dict><key>%lld 句</key><dict>" +
+                "<key>NSStringLocalizedFormatKey</key><string>%#@n@</string><key>n</key><dict><key>one</key><string>%lld line</string>" +
+                "<key>other</key><string>%lld lines</string></dict></dict></dict></plist>",
+            ["id.lproj/Localizable.strings"] = "\"开始听\" = \"Mulai dengarkan\";\n\"实时纪要\" = \"\";\n\"%lld 句\" = \"%lld kalimat\";",
+        };
+        try
+        {
+            Strings.Load(p => files.GetValueOrDefault(p), "id-ID");
+            Equal("id", Strings.Language, "Indonesian is a UI language");
+            Equal("Mulai dengarkan", Strings.L("开始听"), "Indonesian first");
+            Equal("Live notes", Strings.L("实时纪要"), "an empty Indonesian value falls back to English");
+            Equal("Quit Juru", Strings.L("退出知了"), "the brand in a translation");
+            Equal("Juru", Strings.L("知了"), "the brand as a key");
+            Equal("3 Cicada 分钟", Strings.LF("%@ 分钟", "3 Cicada"), "arguments keep their words");
+            Equal("2 kalimat", Strings.LF("%lld 句", 2), "no English plurals in Indonesian");
+            Strings.Load(p => files.GetValueOrDefault(p), "en");
+            Equal("2 lines", Strings.LF("%lld 句", 2), "English keeps its plurals");
+            Strings.Load(p => files.GetValueOrDefault(p), "fr-FR");
+            Equal("en", Strings.Language, "other languages get English");
+        }
+        finally { Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), "zh-Hans"); }
+    }
+
+    public static void TheMacAppKeepsTheCicadaName()
+    {
+        var res = Path.Combine(AppContext.BaseDirectory, "Resources");
+        try
+        {
+            Strings.Load(res, "en");
+            Equal("Uses the same format as Cicada for Mac", Strings.L("和 Mac 版格式相同"), "records match the Mac app");
+            Equal("They come back if you install Juru again, and Cicada for Mac reads them too", Strings.L("以后再装知了还能看到；也能拷给 Mac 版"), "this app is Juru, the Mac app is Cicada");
+            Strings.Load(res, "id-ID");
+            Equal("Formatnya sama dengan Cicada untuk Mac", Strings.L("和 Mac 版格式相同"), "Indonesian");
+            Equal("Akan muncul lagi jika Anda menginstal ulang Juru, dan Cicada untuk Mac juga bisa membacanya", Strings.L("以后再装知了还能看到；也能拷给 Mac 版"), "Indonesian uninstall");
+            foreach (var lang in new[] { "en", "id-ID", "ja", "ko" })
+            {
+                Strings.Load(res, lang);
+                Check(!Strings.L("和 Mac 版格式相同").Contains("{upstream}") && Strings.L("和 Mac 版格式相同").Contains("Cicada"), $"{lang}: " + Strings.L("和 Mac 版格式相同"));
+                Check(!Strings.L("以后再装知了还能看到；也能拷给 Mac 版").Contains("{upstream}") && !Strings.L("以后再装知了还能看到；也能拷给 Mac 版").Contains("Juru for Mac"), $"{lang}: " + Strings.L("以后再装知了还能看到；也能拷给 Mac 版"));
+            }
+        }
+        finally { Strings.Load(res, "zh-Hans"); }
     }
 
     // MARK: 结束会议 (the Mac's MeetingEndTests, case for case)
@@ -1520,8 +1569,33 @@ static class Tests
         Equal("en", SpeakEngine.TargetFor("room", "en", "zh-CN"), "the language the other side speaks");
         Equal("en", SpeakEngine.TargetFor("room", null, "zh-CN"), "English before anyone spoke");
         Equal("en", SpeakEngine.TargetFor("room", "zh-CN", "zh-CN"), "never my own language");
-        Equal("zh-CN", SpeakEngine.TargetFor("room", "en", "en"), "an English speaker in an English room gets Chinese");
+        Equal("id", SpeakEngine.TargetFor("room", "en", "en"), "an English speaker in an English room gets Indonesian");
+        Equal("id", SpeakEngine.TargetFor("room", null, "en"), "an English speaker before anyone spoke gets Indonesian");
+        Equal("en", SpeakEngine.TargetFor("room", null, "id"), "an Indonesian speaker gets English");
         Equal("ja", SpeakEngine.TargetFor("ja", "en", "zh-CN"), "a chosen language wins");
+    }
+
+    public static void ChoosingTheAppLanguageAlsoSetsSubtitlesAndSpeech()
+    {
+        var fresh = new AppSettings();
+        fresh.ChooseUiLanguage("id");
+        Equal("id", fresh.UiLanguage, "the app language");
+        Equal("id", fresh.Target, "subtitles in Indonesian on an English Windows");
+        Equal("id", fresh.SpeakFrom, "I speak Indonesian");
+        Equal("room", fresh.SpeakTo, "the room keeps its own language");
+        var chosen = new AppSettings { Target = "en", SpeakFrom = "ja" };
+        chosen.ChooseUiLanguage("zh-Hans");
+        Equal("en", chosen.Target, "a chosen subtitle language stays");
+        Equal("ja", chosen.SpeakFrom, "a chosen spoken language stays");
+        var chinese = new AppSettings();
+        chinese.ChooseUiLanguage("zh-Hans");
+        Equal("zh-CN", chinese.Target, "Simplified Chinese subtitles");
+        Equal("zh-CN", chinese.SpeakFrom, "Chinese speech");
+        var system = new AppSettings();
+        system.ChooseUiLanguage("system");
+        Equal("system", system.UiLanguage, "back to the system");
+        Equal("system", system.Target, "following the system leaves subtitles alone");
+        Equal("system", system.SpeakFrom, "and speech");
     }
 
     public static void ChecksTheVirtualCablePackage()
@@ -1920,16 +1994,19 @@ static class Tests
 
     // MARK: AI 服务 (other services than Ling: linux/tests/test_providers.py, case for case)
 
-    sealed class Service(Func<string, string, HttpResponseMessage> respond) : HttpMessageHandler
+    sealed class Service(Func<string, string, string?, HttpResponseMessage> respond) : HttpMessageHandler
     {
+        public Service(Func<string, string, HttpResponseMessage> reply) : this((url, body, _) => reply(url, body)) { }
         public readonly List<(string url, string body)> Sent = [];
         public readonly List<string?> Auth = [];
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
         {
             var body = request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancel);
             var url = request.RequestUri!.ToString();
-            lock (Sent) { Sent.Add((url, body)); Auth.Add(request.Headers.Authorization?.ToString()); }
-            return respond(url, body);
+            var auth = request.Headers.Authorization?.ToString()
+                ?? (request.Headers.TryGetValues("x-goog-api-key", out var google) ? "x-goog-api-key " + google.First() : null);
+            lock (Sent) { Sent.Add((url, body)); Auth.Add(auth); }
+            return respond(url, body, auth);
         }
     }
 
@@ -1958,6 +2035,20 @@ static class Tests
         Equal("ling", AIProvider.Named("openai").Id, "OpenAI isn't offered: Ling");
         Equal(0.6, AIProvider.Ling.Spacing, "Ling's gate");
         Equal(0.1, AIProvider.ZenMux.Spacing, "the aggregators'");
+    }
+
+    public static void GoogleGeminiListensAndTranslatesWithoutVoices()
+    {
+        var c = new AppSettings { AiProvider = "gemini" }.AIConfig();
+        Equal("https://generativelanguage.googleapis.com/v1beta/openai/", c.Base, "Google's OpenAI-compatible address");
+        Equal(("gemini-3.5-flash-lite", "gemini-3.5-flash-lite"), (c.HearModel, c.TextModel), "one model hears and translates");
+        Equal(c.Base, c.HearBase, "hears at the same address");
+        Check(!c.HasVoices && c.Voices.Count == 0, "no voices");
+        Equal("Google Gemini", c.Name, "named");
+        Equal("gemini-4-hydrogen", new AppSettings { AiProvider = "gemini", AiModels = { ["gemini"] = "gemini-4-hydrogen" } }.AIConfig().TextModel, "a chosen model");
+        Check(AIProvider.GoogleAI.Takes("AIzaSyAbc") && AIProvider.GoogleAI.Takes("AQ.Ab8Abc"), "either kind of Google key");
+        Check(AIProvider.ZenMux.Takes("sk-payg-1") && !AIProvider.ZenMux.Takes("AIzaSyAbc"), "the others still want sk-");
+        Check(AIProvider.Custom.Takes("anything"), "a custom service takes any key");
     }
 
     public static void ChosenModelsAndACustomService()
@@ -2392,6 +2483,17 @@ static class Tests
         Check(custom["reasoning"] is null && custom["thinking"] is null && custom["temperature"]!.GetValue<double>() == 0.2, "custom: neither");
     }
 
+    public static void GeminiThinksAsLittleAsItCan()
+    {
+        var c = new AppSettings { AiProvider = "gemini" }.AIConfig();
+        JsonObject Shaped(string model) { var body = new JsonObject { ["model"] = model }; c.Shape(body, 100); return body; }
+        var lite = Shaped("gemini-3.5-flash-lite");
+        Equal(100 + AIConfig.GeminiThinkingRoom, lite["max_tokens"]!.GetValue<int>(), "room to think as well as answer");
+        Check(lite["reasoning_effort"] is null && lite["reasoning"] is null && lite["thinking"] is null && lite["chat_template_kwargs"] is null, "flash-lite already thinks least");
+        Equal("low", Shaped("gemini-4-hydrogen")["reasoning_effort"]!.GetValue<string>(), "the bigger one is told to think little");
+        Check(Shaped("gemma-4-27b-it")["reasoning_effort"] is null, "not a Gemini model: nothing to say");
+    }
+
     public static void AudioGoesInTheFormEachModelTakes()
     {
         byte[] wav = [1, 2, 3];
@@ -2416,6 +2518,23 @@ static class Tests
         Equal("rec/one,qwen/qwen3.8-omni-flash", string.Join(",", AIProvider.Catalog(data, ["rec/one"], hears: true)), "hear");
         Equal("qwen/qwen3.8-omni-flash,x/text-model", string.Join(",", AIProvider.Catalog(data, [], hears: false)), "text");
         Equal(0, AIProvider.Catalog("not json", [], hears: false).Count, "no /models");
+    }
+
+    public static void GeminiCatalogNeedsNoModalities()
+    {
+        const string data = """
+        {"object": "list", "data": [
+          {"id": "models/gemini-3.5-flash-lite", "object": "model", "owned_by": "google"},
+          {"id": "models/gemini-4-hydrogen", "object": "model", "owned_by": "google"},
+          {"id": "models/text-embedding-005", "object": "model", "owned_by": "google"},
+          {"id": "models/gemini-3.8-flash-tts", "object": "model", "owned_by": "google"},
+          {"id": "models/gemini-3.5-flash-live", "object": "model", "owned_by": "google"},
+          {"id": "models/gemma-4-27b-it", "object": "model", "owned_by": "google"}
+        ]}
+        """;
+        Equal("gemini-3.5-flash-lite,gemini-4-hydrogen", string.Join(",", AIProvider.Catalog(data, ["gemini-3.5-flash-lite"], hears: true)), "Gemini hears, Gemma doesn't");
+        Equal("gemini-3.5-flash-lite,gemini-4-hydrogen,gemma-4-27b-it", string.Join(",", AIProvider.Catalog(data, ["gemini-3.5-flash-lite", "gemini-4-hydrogen"], hears: false)),
+            "chat models without models/: no embeddings, voices or live");
     }
 
     public static void OneKeyFilePerService()
@@ -2512,6 +2631,65 @@ static class Tests
             Equal("reach=untested key=fail(mgmtKey) text=skipped hear=skipped", ling.Health.Summary, "a management key isn't sent");
             (ling, _) = Using(new Service((_, _) => Reply("ok")), "openrouter", key: null);
             Equal(KeyState.None, ling.KeyState, "no key");
+        }
+        finally { LingClient.Spacing = old; }
+    }
+
+    public static async Task AGoogleKeyGoesInWhicheverHeaderGoogleTakes()
+    {
+        var old = LingClient.Spacing; LingClient.Spacing = 0;
+        try
+        {
+            const string key = "AQ.test-0000", google = "x-goog-api-key " + key;
+            var fake = new Service((url, _, auth) => auth != google ? Status(401)
+                : url.EndsWith("models") ? Status(200, "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}") : Reply("OK"));
+            var (ling, _) = Using(fake, "gemini", key: key);
+            Equal("OK", await ling.Chat("c", "i", Priority.Translate), "answered");
+            Equal("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", fake.Sent[0].url, "Google's address");
+            Equal("Bearer " + key + "|" + google, string.Join("|", fake.Auth), "Bearer first, then Google's own header");
+            Equal(KeyState.Ok, (await ling.Check()).state, "the check passes");
+            Check(fake.Sent.Any(s => s.url.EndsWith("models")), "the model list was read");
+            Check(fake.Auth.Skip(2).All(a => a == google), "Google's header from then on, the model list too");
+            Equal("gemini-3.5-flash-lite,gemini-4-hydrogen", string.Join(",", ling.TextCatalog), "the models to pick from");
+            ling.KeyChanged();
+            await ling.Chat("c", "i", Priority.Translate);
+            Equal("Bearer " + key, fake.Auth[^2], "a new key starts with Bearer again");
+
+            const string refused = "{\"error\":{\"code\":400,\"message\":\"API key not valid. Please pass a valid API key.\",\"status\":\"INVALID_ARGUMENT\","
+                + "\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"API_KEY_INVALID\",\"domain\":\"googleapis.com\"}]}}";
+            Check(LingClient.GoogleKeyRefused(refused), "Google's word for a bad key");
+            var bad = new Service((_, _) => Status(400, refused));
+            (ling, _) = Using(bad, "gemini", key: "AIzaSyTest0000");
+            Equal(KeyState.Invalid, (await ling.Check()).state, "refused with both headers");
+            Equal("reach=ok key=fail(invalidKey) text=skipped hear=skipped", ling.Health.Summary, "stops at the key");
+            Equal(2, bad.Sent.Count, "each header once");
+
+            const string malformed = "{\"error\":{\"code\":400,\"message\":\"Invalid JSON payload received.\",\"status\":\"INVALID_ARGUMENT\"}}";
+            Check(!LingClient.GoogleKeyRefused(malformed), "a bad request isn't a bad key");
+            var plain = new Service((_, _) => Status(400, malformed));
+            (ling, _) = Using(plain, "gemini", key: "AIzaSyTest0000");
+            try { await ling.Chat("c", "i", Priority.Translate); throw new Exception("no failure"); }
+            catch (LingException e) { Equal((LingException.Kind.Http, 400), (e.Failure, e.Status), "the request's fault, not the key's"); }
+            Equal(1, plain.Sent.Count, "no second header");
+            Check(ling.KeyState != KeyState.Invalid, "the key isn't marked bad");
+        }
+        finally { LingClient.Spacing = old; }
+    }
+
+    public static async Task AGoogleKeyRefusedInPlainWordsStopsAtTheKey()
+    {
+        var old = LingClient.Spacing; LingClient.Spacing = 0;
+        try
+        {
+            const string bearer = "[{\"error\":{\"code\":400,\"message\":\"Please pass a valid API key\",\"status\":\"INVALID_ARGUMENT\"}}]";
+            const string header = "[{\"error\":{\"code\":400,\"message\":\"Missing or invalid Authorization header.\",\"status\":\"INVALID_ARGUMENT\"}}]";
+            Check(LingClient.GoogleKeyRefused(bearer), "Google's answer to a bad key as Bearer");
+            Check(LingClient.GoogleKeyRefused(header), "and in its own header");
+            var bad = new Service((_, _, auth) => Status(400, auth?.StartsWith("Bearer ") == true ? bearer : header));
+            var (ling, _) = Using(bad, "gemini", key: "AIzaSyTest0000");
+            Equal(KeyState.Invalid, (await ling.Check()).state, "a bad key, not a missing model");
+            Equal("reach=ok key=fail(invalidKey) text=skipped hear=skipped", ling.Health.Summary, "stops at the key");
+            Equal(2, bad.Sent.Count, "each header once");
         }
         finally { LingClient.Spacing = old; }
     }
@@ -2677,6 +2855,8 @@ static class Tests
         Equal(("openrouter", false), AICheck.Owner("sk-or-v1-abc"), "OpenRouter");
         Equal(("zenmux", false), AICheck.Owner(" sk-payg-abc\n"), "ZenMux");
         Equal(("zenmux", true), AICheck.Owner("sk-mgmt-abc"), "management");
+        Equal(("gemini", false), AICheck.Owner("AIzaSyAbc"), "Google, older keys");
+        Equal(("gemini", false), AICheck.Owner(" AQ.Ab8Abc\n"), "Google, newer keys");
         Equal(null, AICheck.Owner("sk-abc"), "nothing to tell");
     }
 
@@ -2697,6 +2877,8 @@ static class Tests
         Equal("inclusionai/ling-3.0-flash,qwen/qwen3.8-flash", string.Join(",", ids!.Order()), "ids");
         Equal(null, AICheck.ListedModels("{}"), "no data");
         Equal(null, AICheck.ListedModels("{\"data\":[]}"), "empty");
+        Equal("gemini-3.5-flash-lite,models/gemini-3.5-flash-lite", string.Join(",", AICheck.ListedModels("{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}")!.Order(StringComparer.Ordinal)),
+            "Google's ids, with and without models/");
         var hearing = AICheck.ListedHearing("{\"data\":[{\"id\":\"a\",\"architecture\":{\"input_modalities\":[\"text\",\"audio\"]}},{\"id\":\"b\",\"architecture\":{\"input_modalities\":[\"text\"]}}]}");
         Equal("a", string.Join(",", hearing!), "hearing");
         Equal(null, AICheck.ListedHearing("{\"data\":[{\"id\":\"a\"}]}"), "nothing said");

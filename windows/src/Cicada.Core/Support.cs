@@ -46,13 +46,13 @@ public static class Languages
 {
     public static readonly Lang[] Sources =
     [
-        new("English", "en"), new("日本語", "ja"), new("中文", "zh-CN"), new("한국어", "ko"),
+        new("English", "en"), new("Bahasa Indonesia", "id"), new("日本語", "ja"), new("中文", "zh-CN"), new("한국어", "ko"),
         new("Español", "es"), new("Français", "fr"), new("Deutsch", "de"), new("Português", "pt"),
     ];
 
     public static readonly Lang[] Targets =
     [
-        new("简体中文", "zh-CN"), new("繁體中文", "zh-TW"), new("English", "en"), new("日本語", "ja"),
+        new("Bahasa Indonesia", "id"), new("简体中文", "zh-CN"), new("繁體中文", "zh-TW"), new("English", "en"), new("日本語", "ja"),
         new("한국어", "ko"), new("Español", "es"), new("Français", "fr"), new("Deutsch", "de"), new("Português", "pt"),
     ];
 

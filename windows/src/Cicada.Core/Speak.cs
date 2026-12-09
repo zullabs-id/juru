@@ -99,7 +99,7 @@ public sealed class SpeakEngine
     {
         if (speakTo != "room") return speakTo;
         var r = room ?? "en";
-        return VoiceCatalog.Key(r) == VoiceCatalog.Key(mine) ? (VoiceCatalog.Key(mine) == "en" ? "zh-CN" : "en") : r;
+        return VoiceCatalog.Key(r) == VoiceCatalog.Key(mine) ? (VoiceCatalog.Key(mine) == "en" ? "id" : "en") : r;
     }
 
     DateTimeOffset? pressedAt;

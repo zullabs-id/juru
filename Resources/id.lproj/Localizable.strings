@@ -1,0 +1,567 @@
+/* AICheck */
+"连上 %@" = "Terhubung ke %@";
+"key 可以用" = "Kunci API berfungsi";
+"纪要和翻译" = "Notula dan terjemahan";
+"%@ 说这个 key 无效，可能没复制全，或已删除。" = "Menurut %@, kunci ini tidak valid. Mungkin tidak tersalin lengkap atau sudah dihapus.";
+"这是 ZenMux 的管理 key，不能用来调用模型。请粘贴 sk-payg 开头的 key。" = "Ini kunci manajemen ZenMux, yang tidak bisa dipakai untuk memanggil model. Tempel kunci yang diawali sk-payg.";
+"%@ 账户余额不足。" = "Saldo %@ Anda sudah habis.";
+"%@ 上找不到 %@ 这个模型。" = "Model %2$@ tidak ditemukan di %1$@.";
+"这个服务不支持 JSON，纪要写不了；翻译照常。" = "Layanan ini tidak mendukung JSON, jadi notula tidak bisa dibuat. Terjemahan tetap berfungsi.";
+"%@ 现在很忙，key 没问题。开会时会自动重试。" = "%@ sedang sibuk; kuncinya tidak bermasalah. Saat rapat, permintaan dicoba ulang otomatis.";
+"%@ 暂时出错（HTTP %lld），稍后再试。" = "%@ sedang mengalami gangguan sementara (HTTP %lld). Coba lagi nanti.";
+"这个模型先思考再回答，翻一句要 %@ 秒，超过 6 秒这句就不等它了。在服务端关掉思考，或换一个不思考的模型。" = "Model ini berpikir dulu sebelum menjawab: satu kalimat perlu %@ dtk, dan kalimat yang lebih dari 6 dtk tidak ditunggu. Matikan mode berpikir di server, atau pilih model yang langsung menjawab.";
+"翻一句要 %@ 秒，超过 6 秒这句就不等它了。换一个更小的模型会快一些。" = "Satu kalimat perlu %@ dtk, dan kalimat yang lebih dari 6 dtk tidak ditunggu. Model yang lebih kecil akan lebih cepat.";
+"这个模型先思考再回答，翻一句要 %@ 秒，超过 6 秒会改用 Google。在服务端关掉思考，或换一个不思考的模型。" = "Model ini berpikir dulu sebelum menjawab: satu kalimat perlu %@ dtk, dan kalimat yang lebih dari 6 dtk dialihkan ke Google. Matikan mode berpikir di server, atau pilih model yang langsung menjawab.";
+"翻一句要 %@ 秒，超过 6 秒会改用 Google。换一个更小的模型会快一些。" = "Satu kalimat perlu %@ dtk, dan kalimat yang lebih dari 6 dtk dialihkan ke Google. Model yang lebih kecil akan lebih cepat.";
+"开了代理也连不上：换一个节点，或检查代理软件是否放过 %@。" = "Proxy sudah aktif, tetapi tetap tidak bisa terhubung. Coba server lain, atau periksa apakah aplikasi proxy Anda meneruskan %@.";
+"代理软件在运行（端口 %@），但没开系统代理。在代理软件里打开“系统代理”。" = "Aplikasi proxy sedang berjalan (port %@), tetapi proxy sistem nonaktif. Aktifkan “System Proxy” di aplikasi proxy.";
+"这台电脑没开代理。在国内通常要开代理才能用 %@。" = "Tidak ada proxy yang aktif. Di Tiongkok daratan, %@ biasanya memerlukan proxy.";
+"%@ 余额快用完了（还剩 $%@）" = "Saldo %1$@ hampir habis (sisa $%2$@)";
+
+/* AICheckView */
+"%@ 秒" = "%@ dtk";
+"开会用过一次后确认" = "Dipastikan setelah rapat pertama";
+"重新检查" = "Periksa lagi";
+"怎么设置代理" = "Cara mengatur proxy";
+"更换 key" = "Ganti kunci";
+"打开 %@" = "Buka %@";
+"去充值" = "Isi saldo";
+"换成推荐的 %@" = "Pakai %@ yang disarankan";
+"连不上 %@" = "Tidak bisa terhubung ke %@";
+"打开设置" = "Buka Pengaturan";
+"%@ 的 key 用不了" = "Kunci %@ tidak berfungsi";
+"AI 服务的设置要改一下" = "Pengaturan layanan AI perlu diubah";
+"%@ 开会时用过" = "dipakai dalam rapat %@";
+
+/* AIProviders */
+"更准" = "Lebih akurat";
+"更快、更省" = "Lebih cepat, lebih hemat";
+"女" = "Wanita";
+"男" = "Pria";
+"和 Ling 同款" = "Sama dengan Ling";
+"中文好" = "Unggul dalam bahasa Mandarin";
+"效果和价格最均衡" = "Kualitas dan harga paling seimbang";
+"更省" = "Lebih hemat";
+
+/* AISettings */
+"现在能用的" = "Yang bisa dipakai sekarang";
+"用 %@" = "Memakai %@";
+"连上 %@ 后可用" = "Tersedia setelah terhubung ke %@";
+"换好 key 后可用" = "Tersedia dengan kunci yang berfungsi";
+"填好 key 后可用" = "Tersedia setelah kunci diisi";
+"实时纪要" = "Notula langsung";
+"很忙" = "Sibuk";
+"会自动重试，纪要可能晚一点" = "Dicoba ulang otomatis; notula mungkin sedikit terlambat";
+"暂不可用" = "Tidak tersedia";
+"需要 key" = "Perlu kunci";
+"会中每 45 秒更新" = "Diperbarui tiap 45 dtk selama rapat";
+"这个服务不支持 JSON" = "Layanan ini tidak mendukung JSON";
+"换一个模型后可用" = "Tersedia dengan model lain";
+"翻译" = "Terjemahan";
+"整句用它；不行时换 Google" = "Dipakai untuk kalimat utuh; jika gagal, beralih ke Google";
+"先用 Google 翻译" = "Sementara pakai Google Translate";
+"没有 key 时照常可用" = "Bisa dipakai tanpa kunci";
+"同传声音" = "Suara penerjemahan lisan";
+"本机" = "Di perangkat";
+"自己选模型" = "Pilih model sendiri";
+"模型" = "Model";
+"3.1 更准；3.0 更快、更省" = "3.1 lebih akurat; 3.0 lebih cepat dan hemat";
+"文字模型" = "Model teks";
+"纪要和整句翻译" = "Notula dan terjemahan kalimat";
+"声音模型" = "Model suara";
+"同传念给对方" = "Membacakan terjemahan untuk lawan bicara";
+"跑在你自己的机器上，不按量计费。" = "Berjalan di perangkat Anda sendiri, tanpa biaya pemakaian. ";
+"费用以这个服务为准。" = "Biaya ditentukan oleh layanan ini. ";
+"会议的语音和文字只发给 %@，不经过 Google 等外部服务。" = "Audio dan teks rapat hanya dikirim ke %@, tidak pernah melalui Google atau layanan luar lainnya.";
+"填上地址和模型" = "Isi alamat dan model";
+"正在检查…" = "Memeriksa…";
+"翻译和纪要" = "Terjemahan dan notula";
+"不用 Google 翻译；说话时要等整句说完才出译文" = "Tanpa Google Translate; terjemahan muncul setelah tiap kalimat selesai";
+"现在连不上：新字幕暂时只有原文" = "Tidak terhubung: subtitel baru untuk sementara hanya menampilkan teks asli";
+"语音和文字只发给你的服务" = "Kirim audio dan teks hanya ke layanan Anda";
+"你填的地址" = "URL yang Anda masukkan";
+"暂时连不上" = "Saat ini tidak bisa terhubung";
+"这个 key 用不了" = "Kunci ini tidak berfungsi";
+"模型用不了" = "Model tidak berfungsi";
+"还没填好" = "Belum lengkap";
+"还没填 API key" = "Belum ada kunci API";
+"已连接" = "Terhubung";
+"翻一句 %@ 秒" = "%@ dtk per kalimat";
+"地址" = "URL";
+"例如 qwen3:14b" = "misalnya qwen3:14b";
+"这是 %@ 的 key。" = "Kunci ini untuk %@.";
+"更换" = "Ganti";
+"保存并检查" = "Simpan dan periksa";
+"本机和局域网服务可不填" = "Opsional untuk PC ini atau jaringan lokal Anda";
+"能写纪要" = "Bisa membuat notula";
+"纪要写不了" = "Tidak bisa membuat notula";
+"会先思考" = "Berpikir dulu";
+"不思考" = "Langsung menjawab";
+"%@ 不认上面的 key，给它单独填一个。" = "%@ tidak menerima kunci di atas. Isi kunci khusus untuk layanan ini.";
+"这个模型没按要求返回 JSON，写不了纪要。换一个通用模型。" = "Model ini tidak mengembalikan JSON, jadi tidak bisa membuat notula. Coba model serbaguna.";
+"%@ 和 %@" = "%@ dan %@";
+"用来写实时纪要、识别说话人，默认和翻译用同一个" = "Untuk notula langsung dan membedakan pembicara. Jika tidak dipilih, sama dengan model terjemahan.";
+"能写纪要 · %@ 秒" = "Membuat notula · %@ dtk";
+"key 不对" = "Kunci salah";
+"同一个服务" = "Layanan yang sama";
+"另一个服务" = "Layanan lain";
+"不填就用上面的 key" = "Kosong: pakai kunci di atas";
+"和翻译模型一样" = "Sama dengan terjemahan";
+"这个地址没列出模型，直接填名字" = "Alamat ini tidak mencantumkan model. Ketik namanya.";
+"重新获取" = "Muat ulang";
+"搜索或输入模型" = "Cari atau ketik model";
+"用 %@（列表里没有）" = "Pakai %@ (tidak ada di daftar)";
+"%@ 列出 %lld 个模型" = "%1$@ mencantumkan %2$lld model";
+"上次正常" = "Terakhir kali berfungsi";
+"上次没出声" = "Terakhir kali tidak bersuara";
+"声音" = "Suara";
+"跟上面一样" = "Sama seperti di atas";
+"%@ 现在很忙" = "%@ sedang sibuk";
+"取消" = "Batal";
+"改用 %@" = "Beralih ke %@";
+"移除" = "Hapus";
+"上次同传时正常" = "Berfungsi saat penerjemahan lisan terakhir";
+"Ming 的声音" = "Suara Ming";
+"其他（兼容 OpenAI）" = "Lainnya (kompatibel OpenAI)";
+"（推荐）" = " (Disarankan)";
+"选一个" = "Pilih salah satu";
+
+/* AppMenu */
+"会议记录" = "Catatan rapat";
+"纪要" = "Notula";
+"复制纪要" = "Salin notula";
+"字幕条" = "Bilah subtitel";
+"撤销" = "Urungkan";
+"最小化" = "Minimalkan";
+"关闭" = "Tutup";
+
+/* AppModel */
+"听会议室要先允许麦克风" = "Izinkan akses mikrofon untuk mendengar ruangan";
+"结束这场会议？" = "Akhiri rapat ini?";
+"已记录 %@ · %lld 句。结束后停止收听，并整理一份完整版纪要。" = "Tercatat %@ · %lld kalimat. Setelah diakhiri, Juru berhenti mendengarkan dan menyusun notula lengkap.";
+"结束会议" = "Akhiri rapat";
+"继续记录" = "Lanjut merekam";
+"%lld 秒后结束" = "berakhir dalam %lld dtk";
+"%@ 已挂断" = "Panggilan %@ sudah berakhir";
+"已经 %lld 分钟没人说话" = "Sudah %lld mnt tidak ada yang berbicara";
+"%lld 秒后结束会议并整理纪要" = "Berakhir dalam %lld dtk, lalu notula disusun";
+"设置" = "Pengaturan";
+"有新版本 %@" = "Versi %@ tersedia";
+"退出" = "Keluar";
+
+/* CloudHearing */
+"字幕和纪要等 %@ 恢复 · 连上后自动继续" = "Subtitel dan notula menunggu %@ pulih · berlanjut otomatis setelah tersambung";
+
+/* DiagnosticsView */
+"已复制" = "Disalin";
+"打开日志" = "Buka log";
+"AI 服务" = "Layanan AI";
+"你" = "Anda";
+"对方" = "Lawan bicara";
+
+/* ImportViews */
+"找不到录音，没法播放" = "Rekaman tidak ditemukan, tidak bisa diputar";
+"暂停" = "Jeda";
+"播放" = "Putar";
+"播放速度" = "Kecepatan putar";
+
+/* LanguageSettings */
+"听对方" = "Mendengarkan";
+"同声传译" = "Penerjemahan lisan";
+"对方说的语言" = "Bahasa lawan bicara";
+"字幕" = "Subtitel";
+"翻译成" = "Terjemahkan ke";
+"跟随系统（%@）" = "Ikuti sistem (%@)";
+"跟随系统" = "Ikuti sistem";
+"纪要语言" = "Bahasa notula";
+
+/* Ling */
+"这个服务" = "layanan ini";
+
+/* ListenEngine */
+"正在听" = "Sedang mendengarkan";
+
+/* ListenPill */
+"开始听" = "Mulai mendengarkan";
+"知了" = "Juru";
+"会议已自动结束" = "Rapat berakhir otomatis";
+"结束" = "Akhiri";
+
+/* NotesViews */
+"总结" = "Ringkasan";
+"议题" = "Topik";
+"结论" = "Kesimpulan";
+"结论和待办" = "Kesimpulan dan tugas";
+"人名和术语" = "Nama dan istilah";
+"正在讲" = "Saat ini";
+"鱼骨图" = "Tulang ikan";
+"正在说" = "Sedang berbicara";
+"有人开口后，约半分钟出第一版" = "Notula pertama muncul sekitar 30 dtk setelah ada yang berbicara";
+"已听到 %lld 句" = "Terdengar %lld kalimat";
+"会整理出" = "Anda akan mendapatkan";
+"待办" = "Tugas";
+"现在结束" = "Akhiri sekarang";
+
+/* NotesWindow */
+"译文和纪要等 %@ 恢复 · 字幕先显示原文" = "Terjemahan dan notula menunggu %@ pulih · subtitel sementara menampilkan teks asli";
+"译文等 %@ 恢复 · 字幕先显示原文" = "Terjemahan menunggu %@ pulih · subtitel sementara menampilkan teks asli";
+"电脑声音照常在记" = "Suara PC tetap direkam";
+"共享屏幕时让对方看到" = "Tampilkan saat berbagi layar";
+"对方可见" = "Terlihat oleh lawan bicara";
+"文字记录" = "Transkrip";
+"上一个" = "Sebelumnya";
+"下一个" = "Berikutnya";
+"换 key" = "Ganti kunci";
+"%@ 很忙 · 纪要稍后补上，字幕照常" = "%@ sedang sibuk · notula menyusul nanti, subtitel tetap berjalan";
+"纪要等 %@ 恢复 · 停在 %@，字幕照常" = "Notula menunggu %1$@ pulih · terhenti pada %2$@, subtitel tetap berjalan";
+"纪要等 %@ 恢复 · 字幕照常" = "Notula menunggu %@ pulih · subtitel tetap berjalan";
+"改用 Ling" = "Pakai Ling";
+"这轮纪要没写好 · 下轮自动补上" = "Notula putaran ini gagal · akan dilengkapi di putaran berikutnya";
+"去设置" = "Buka Pengaturan";
+"生成纪要需要 API key" = "Notula memerlukan kunci API";
+"这场会议还没有纪要" = "Belum ada notula untuk rapat ini";
+"%lld 分钟" = "%lld mnt";
+
+/* Onboarding */
+"听声音" = "Audio";
+"接 Ling" = "Ling";
+"看效果" = "Coba";
+"上一步" = "Kembali";
+"完成" = "Selesai";
+"继续" = "Lanjut";
+"让知了听到电脑里的声音" = "Izinkan Juru mendengar suara PC Anda";
+"线上开会时要说外语吗？" = "Perlu berbahasa asing saat rapat online?";
+"麦克风" = "Mikrofon";
+
+/* OnboardingKey */
+"用其他服务" = "Pakai layanan lain";
+"更准的翻译" = "Terjemahan lebih akurat";
+"Ling 每月赠送 ¥10 额度" = "Ling memberi saldo gratis ¥10 setiap bulan";
+"约够 10–50 小时会议" = "Cukup untuk sekitar 10–50 jam rapat";
+"‹ 还是用 Ling" = "‹ Pakai Ling saja";
+"用不了 Ling？" = "Tidak bisa pakai Ling?";
+"粘贴 %@ 的 key" = "Tempel kunci %@";
+"在 Ling 开放平台创建 key" = "Buat kunci di platform Ling";
+"国内直接注册，不用代理；登录后点“创建令牌”" = "Daftar langsung dari Tiongkok tanpa proxy; setelah masuk, klik \"Create Token\"";
+"复制 sk- 开头的 key，回来粘贴" = "Salin kunci yang diawali sk-, lalu tempel di sini";
+"这个 key 无效，请检查是否复制完整，或重新创建一个" = "Kunci ini tidak berfungsi. Periksa apakah sudah tersalin lengkap, atau buat kunci baru";
+"人名、术语前后一致" = "Nama dan istilah tetap konsisten";
+"自然人声" = "Suara alami";
+"同传约 2 秒出声" = "Penerjemahan lisan terdengar dalam ~2 dtk";
+"粘贴并检查" = "Tempel & periksa";
+
+/* Overlay */
+"关闭麦克风" = "Matikan mikrofon";
+"打开麦克风" = "Nyalakan mikrofon";
+
+/* RecordList */
+"今天" = "Hari ini";
+"昨天" = "Kemarin";
+"本周" = "Minggu ini";
+"现场" = "Di ruangan";
+"线上" = "Online";
+"中文" = "Mandarin";
+
+/* RoomMic */
+"没有可用的麦克风" = "Tidak ada mikrofon yang tersedia";
+
+/* SessionStore */
+"你 · 同传" = "Anda · penerjemahan lisan";
+"未识别" = "Tidak dikenali";
+"同传" = "Penerjemahan lisan";
+
+/* SettingsWindow */
+"语言" = "Bahasa";
+"再试一次" = "Coba lagi";
+"安装" = "Instal";
+"正在下载…" = "Mengunduh…";
+"正在安装…" = "Menginstal…";
+"说话" = "Berbicara";
+"按住说话" = "Tahan untuk bicara";
+"线上的人听得到你" = "Peserta online dapat mendengar Anda";
+"同声传译没打开" = "Penerjemahan lisan nonaktif";
+"听的时候显示" = "Saat mendengarkan, tampilkan";
+"保存会议录音" = "Simpan audio rapat";
+"说话人识别" = "Identifikasi pembicara";
+"打开" = "Buka";
+"会议应用挂断后结束" = "Akhiri saat aplikasi rapat menutup panggilan";
+"Zoom、腾讯会议、飞书、Teams 等" = "Zoom, Tencent Meeting, Lark, Teams, dan lainnya";
+"没人说话时" = "Saat tidak ada yang berbicara";
+"按识别出的话算，背景音乐不算" = "Dihitung dari kata yang dikenali, bukan musik latar";
+"多久算没人说话" = "Hening selama";
+"提醒后结束" = "Tanya, lalu akhiri";
+"直接结束" = "Akhiri";
+"一直记录" = "Tetap lanjut";
+
+/* SpeakEngine */
+"没有虚拟麦克风 · 没有说出去" = "Tidak ada mikrofon virtual · tidak disuarakan";
+"这句没翻译成 · 没有说出去" = "Kalimat ini gagal diterjemahkan · tidak disuarakan";
+"对方在说话时说的，没有说出去" = "Diucapkan saat lawan bicara sedang berbicara, jadi tidak dikirim";
+
+/* SpeakTestView */
+"正在播放…" = "Memutar…";
+
+/* SpeakerID */
+"说话人 %lld" = "Pembicara %lld";
+
+/* SpeakerViews */
+"会议室的麦克风听到的" = "Ditangkap mikrofon ruangan";
+"电脑里放出来的" = "Diputar di PC";
+"按住说话键说的，对方听到的是译文" = "Diucapkan dengan tombol bicara; lawan bicara mendengar terjemahannya";
+"保存" = "Simpan";
+
+/* UpdateViews */
+"新版本 %@" = "Versi %@";
+"更新说明" = "Catatan rilis";
+"没能自动更新：%@。已打开下载页" = "Gagal memperbarui otomatis: %@. Halaman unduhan sudah dibuka";
+"安装后自动重新打开" = "Terbuka lagi setelah diinstal";
+"安装并重新打开" = "Instal & buka lagi";
+"重试" = "Coba lagi";
+"正在下载 %@：%lld%%" = "Mengunduh %@: %lld%%";
+"没能自动更新：%@" = "Gagal memperbarui otomatis: %@";
+"已是最新版本" = "Sudah versi terbaru";
+"连不上 GitHub，请稍后再试" = "Tidak dapat terhubung ke GitHub; coba lagi nanti";
+"上次检查 %@" = "Terakhir diperiksa %@";
+"检查更新" = "Periksa pembaruan";
+
+/* Updater */
+"下载的文件校验不通过" = "Checksum unduhan tidak cocok";
+"这个版本没有可安装的文件" = "Rilis ini tidak berisi file yang dapat diinstal";
+"下载失败" = "Unduhan gagal";
+"更新包无效" = "Paket pembaruan tidak valid";
+
+/* Updates */
+"知了有新版本 %@" = "Juru %@ tersedia";
+"点按安装，完成后自动重新打开" = "Klik untuk menginstal. Juru akan terbuka lagi setelah selesai.";
+
+/* Views */
+"桌边的人说话也会记下" = "Ucapan orang di sekitar meja juga dicatat";
+"关着 · 只听电脑声音" = "Nonaktif · hanya audio PC";
+"正在翻译…" = "Menerjemahkan…";
+"对方听到 %@" = "Lawan bicara mendengar %@";
+"电脑和会议室" = "PC + Ruangan";
+"会议室" = "Ruangan";
+"恢复自动标题" = "Pulihkan judul otomatis";
+"删除" = "Hapus";
+"还没有会议" = "Belum ada rapat";
+"打开会议或视频，开始听后，每一场都会存在这里。" = "Buka rapat atau video, lalu mulai mendengarkan: setiap sesi akan tersimpan di sini.";
+"先听一段示例" = "Coba contoh rapat dulu";
+"导出…" = "Ekspor…";
+"回到顶部" = "Kembali ke atas";
+"会议结束后可以回放录音" = "Rekaman dapat diputar setelah rapat selesai";
+"这场会议没存录音 ·" = "Rekaman rapat ini tidak disimpan ·";
+"从这里播放" = "Putar dari sini";
+"回到正在播放" = "Kembali ke pemutaran";
+"正在整理纪要…" = "Menyusun notula…";
+"纪要会在会议进行中自动生成" = "Notula disusun selama rapat berlangsung";
+"正在生成…" = "Membuat…";
+"生成纪要" = "Buat notula";
+
+/* VoicePicker */
+"试听" = "Dengarkan";
+"系统声音" = "Suara sistem";
+"你的音色" = "Suara Anda";
+"去换成 Ling" = "Beralih ke Ling";
+"我自己的声音" = "Suara saya sendiri";
+"只有 Ling 能用你自己的声音" = "Hanya Ling yang mendukung suara Anda sendiri";
+"录制" = "Rekam";
+"录 15 秒原声，对方听到你的音色，晚约 3 秒" = "Rekam 15 dtk agar lawan bicara mendengar suara Anda sendiri, tertunda sekitar 3 dtk";
+"已录 %lld 秒 · %@" = "Direkam %lld dtk · %@";
+"读得偏慢" = "Bacaan agak lambat";
+"重录" = "Rekam ulang";
+"最像你" = "paling mirip Anda";
+"会带你的口音" = "aksen Anda ikut terbawa";
+"录制你的声音" = "Rekam suara Anda";
+"请用平时开会的自然语气朗读以下段落，约 15 秒，在安静环境下录制效果最佳。" = "Bacakan teks ini seperti cara Anda bicara saat rapat, sekitar 15 dtk. Paling baik di ruangan yang tenang.";
+"这是我自己的声音。只在我说话时用它替我翻译。" = "Ini suara saya sendiri. Gunakan hanya untuk menerjemahkan ucapan saya saat saya berbicara.";
+"读完了" = "Selesai";
+"开始录" = "Mulai";
+"再录一次" = "Rekam lagi";
+"正在听写…" = "Membuat transkrip…";
+"%lld–%lld 秒" = "%lld–%lld dtk";
+"需先在“AI 服务”中填入 Ling key，才能使用你自己的声音。" = "Tambahkan kunci Ling di “Layanan AI” untuk menggunakan suara Anda sendiri.";
+"听起来不像或有杂音？换个安静的地方重录一次。录音仅保存在本机，可随时删除。" = "Kurang mirip Anda atau berisik? Rekam lagi di tempat yang tenang. Rekaman hanya tersimpan di PC ini dan dapat dihapus kapan saja.";
+"录好了，先听听像不像" = "Sudah direkam. Dengarkan untuk memastikan mirip suara Anda";
+"%lld 秒 · 识别出的文字会与录音一起用于学习你的音色" = "%lld dtk · teks yang dikenali dipakai bersama rekaman untuk mempelajari suara Anda";
+"你的原声" = "Rekaman Anda";
+"用你的声音说%@" = "Suara Anda berbicara %@";
+"对方会听到这个" = "Lawan bicara akan mendengar ini";
+"用这个声音" = "Gunakan suara ini";
+
+/* Voices */
+"麦克风没收到声音，请检查麦克风权限" = "Mikrofon tidak menangkap suara; periksa izin mikrofon";
+"无法打开麦克风：%@" = "Tidak dapat membuka mikrofon: %@";
+"录音太短了，请至少朗读 %lld 秒" = "Terlalu singkat; baca minimal %lld detik";
+"读得有点慢，克隆的声音也会这么慢。请用平时说话的语速再录一次" = "Bacaan agak lambat: suara kloning Anda akan sama lambatnya. Rekam lagi dengan tempo bicara Anda yang biasa";
+"没听清录音内容，请换个安静的地方再录一次" = "Rekaman tidak terdengar jelas; coba lagi di tempat yang tenang";
+
+/* NotesViews: 改正听错的词 */
+"听成" = "Terdengar sebagai";
+"改回" = "Kembalikan";
+"这样改对吗？" = "Perbaikan ini benar?";
+"对" = "Ya";
+"不对" = "Tidak";
+
+/* WordListSettings: 词表 */
+"词表" = "Daftar kata";
+"还没有词。把常用的人名、产品名贴进来，会中就照这些写法改" = "Belum ada kata. Tempel nama orang dan produk yang sering Anda sebut, dan ejaan inilah yang dipakai saat rapat.";
+"会中改正听错的词" = "Perbaiki kata salah dengar saat rapat";
+"走 %@，只发文字" = "Hanya teks, melalui %@";
+"接上 AI 服务后才会改" = "Perlu layanan AI";
+"没见过的名字和专称先问我" = "Tanya dulu sebelum memperbaiki nama yang belum dikenal";
+"关掉就只改词表里的词和同音错字" = "Jika nonaktif, hanya memperbaiki kata di daftar dan salah tulis yang bunyinya mirip";
+"词" = "Kata";
+"搜索词表" = "Cari kata";
+"粘贴导入…" = "Tempel untuk impor…";
+"会中确认" = "Dikonfirmasi";
+"你加的" = "Ditambahkan oleh Anda";
+"改过 %lld 次" = "Diperbaiki ×%lld";
+"还没用上" = "Belum dipakai";
+"从词表里删掉" = "Hapus dari daftar";
+"粘贴导入" = "Tempel untuk impor";
+"一行一个。常被听错的词，写在 = 后面" = "Satu per baris. Tulis bentuk salah dengar yang sering muncul setelah =";
+"第 %@ 行没加进去：超过 40 个字" = "Baris %@ tidak ditambahkan: lebih dari 40 karakter";
+
+/* AISettings: 改正听错的词 */
+"改正听错的词" = "Perbaiki kata salah dengar";
+"已关" = "Nonaktif";
+"在“词表”里打开" = "Aktifkan di Daftar kata";
+
+/* 改正听错的词: 改这句…, 撤销, 词表 */
+"改这句" = "Edit kalimat";
+"记进词表，以后自动改" = "Simpan ke Daftar kata untuk lain kali";
+"整场听成 %@ 的 %lld 处都改" = "Semua %2$lld bagian yang terdengar sebagai %1$@ di rapat ini";
+"只改这一处" = "Hanya yang ini";
+"回车 改成 · esc 取消" = "Enter: terapkan · Esc: batal";
+"改成" = "Terapkan";
+"改了 %lld 处听错的词" = "Kata salah dengar diperbaiki: %lld";
+"改成…" = "Ubah menjadi…";
+"改了 %lld 处听错的词，%lld 处等你确认" = "Kata salah dengar diperbaiki: %lld · %lld perlu dikonfirmasi";
+"已收进人名和术语，稍后再看" = "Disimpan ke Nama dan istilah untuk dilihat nanti";
+"已改 %@ → %@，记进词表" = "%@ → %@ · Disimpan ke Daftar kata";
+"这场不再问 %@" = "Tidak akan menanyakan %@ lagi di rapat ini";
+"已改回 %@，这场不再改" = "Dikembalikan ke %@ untuk rapat ini";
+"已改 %lld 处：%@ → %@，记进词表" = "Diubah %lld: %@ → %@ · Disimpan ke Daftar kata";
+"已改 %lld 处：%@ → %@" = "Diubah %lld: %@ → %@";
+"确认后整场一起改，以后也这样改" = "Berlaku untuk rapat ini dan berikutnya";
+"稍后再看" = "Putuskan nanti";
+"改这句…" = "Edit kalimat…";
+"已删除" = "Dihapus";
+"点一下改写法" = "Klik untuk mengubah ejaan";
+"加一个容易听错的词" = "Tambah bentuk salah dengar";
+"“%@”已经记在 %@ 下" = "“%@” sudah terdaftar di %@";
+"改给 %@" = "Pindahkan ke %@";
+"两个都留" = "Simpan keduanya";
+"删掉这个听错的词" = "Hapus bentuk salah dengar ini";
+"新增 %lld · 补充听成 %lld · 跳过 %lld" = "%lld baru · %lld diperbarui · %lld dilewati";
+"导入 %lld 个" = "Impor %lld";
+
+/* Notes: a to-do's owner after it */
+"待办的负责人 %@" = " (%@)";
+
+/* Share a meeting as a link (ShareViews, ShareProjection) */
+"分享者" = "Dibagikan oleh";
+"分享这场会议" = "Bagikan rapat ini";
+"有效期" = "Kedaluwarsa setelah";
+"显示说话人名字" = "Tampilkan nama pembicara";
+"用密码保护" = "Lindungi dengan kata sandi";
+"预览卡显示摘要" = "Tampilkan ringkasan di pratinjau tautan";
+"内容将上传至 cicada.indaloop.app，拿到链接的人都能看。" = "Konten akan diunggah ke cicada.indaloop.app. Siapa pun yang punya tautan dapat membacanya.";
+"内容" = "Isi";
+"只分享纪要" = "Notula saja";
+"纪要和双语全文" = "Notula dan transkrip dwibahasa lengkap";
+"7 天" = "7 hari";
+"30 天" = "30 hari";
+"1 年" = "1 tahun";
+"换一个" = "Buat baru";
+"分享得太频繁了，请稍后再试。" = "Terlalu banyak berbagi dalam waktu singkat. Coba lagi nanti.";
+"敏感内容检查暂时不可用，没有检查就不会分享。请稍后再试。" = "Pemeriksaan konten sensitif sedang tidak tersedia, dan tidak ada yang dibagikan tanpa diperiksa. Coba lagi nanti.";
+"分享功能暂时关闭了。" = "Fitur berbagi dinonaktifkan untuk sementara.";
+"请先更新知了。" = "Perbarui Juru terlebih dahulu.";
+"这场会议太长，可以只分享纪要。" = "Rapat ini terlalu panjang. Anda dapat membagikan notulanya saja.";
+"连不上 cicada.indaloop.app，请检查网络。" = "Tidak dapat terhubung ke cicada.indaloop.app. Periksa koneksi Anda.";
+"服务器出了问题，请稍后再试。" = "Terjadi masalah di server. Coba lagi nanti.";
+"正在检查有没有敏感内容…" = "Memeriksa konten sensitif…";
+"链接尚未生成。请先核对以下内容：" = "Tautan belum dibuat. Periksa hal berikut dulu:";
+"去掉后再检查一次；你的记录不会改动。" = "Bagian ini akan dikecualikan, lalu diperiksa ulang. Catatan rapat Anda tidak berubah.";
+"检测到潜在敏感内容" = "Ditemukan konten yang mungkin sensitif";
+"返回修改" = "Kembali";
+"去掉这些内容后分享" = "Bagikan tanpa bagian ini";
+"密码或密钥" = "Kata sandi atau kunci";
+"未公开的公司信息" = "Informasi perusahaan yang belum dipublikasikan";
+"不宜跨境传输的信息" = "Informasi yang tidak boleh dikirim lintas negara";
+"个人身份信息" = "Data identitas pribadi";
+"违法或危险内容" = "Konten ilegal atau berbahaya";
+"链接已复制" = "Tautan disalin";
+"已分享" = "Dibagikan";
+"%lld 天后失效" = "Kedaluwarsa dalam %lld hari";
+"打开 %lld 次" = "Dibuka %lld kali";
+"取消后链接立即失效" = "Tautan langsung berhenti berfungsi";
+"已查看过的人可能留有副本。" = "Orang yang sudah membukanya mungkin menyimpan salinan.";
+"暂不取消" = "Tetap bagikan";
+"取消分享" = "Berhenti berbagi";
+"在浏览器中打开" = "Buka di browser";
+"没有分享出去" = "Tidak dibagikan";
+"分享…" = "Bagikan…";
+"去掉这些内容后就没有可分享的了。" = "Tanpa bagian ini, tidak ada lagi yang bisa dibagikan.";
+"这场会议没有可分享的内容。" = "Tidak ada yang bisa dibagikan dari rapat ini.";
+"还有 %lld 处" = "Dan %lld lainnya";
+
+/* Dock and one-click share copy */
+"更改" = "Ubah";
+"密码保护" = "Kata sandi";
+"无密码" = "Tanpa kata sandi";
+"1 年有效" = "Berlaku 1 tahun";
+"%lld 天有效" = "Berlaku %lld hari";
+"显示名字" = "Nama ditampilkan";
+"不显示名字" = "Tanpa nama";
+"生成并复制" = "Buat & salin";
+"1 年内有效" = "berlaku 1 tahun";
+"%lld 天内有效" = "berlaku %lld hari";
+"「%@」会议记录" = "Catatan rapat: %@";
+"链接和密码已复制" = "Tautan dan kata sandi disalin";
+"只复制链接" = "Salin tautan saja";
+"只复制密码" = "Salin kata sandi saja";
+"密码：%@（%@）" = "Kata sandi: %1$@ (%2$@)";
+"密码：%@" = "Kata sandi: %@";
+"复制" = "Salin";
+
+/* FolderExport */
+"会后存一份" = "Setelah rapat";
+"纪要没存到文件夹" = "Notula tidak tersimpan ke folder";
+"知了没有权限写入 %@。点按去设置" = "Juru tidak diizinkan menulis ke %@. Klik untuk membuka Pengaturan";
+"上次存于 %@ · %@" = "Terakhir disimpan %@ · %@";
+"存到文件夹" = "Simpan ke folder";
+"纪要和文字记录存成 Markdown；文件夹同步到哪，内容就到哪" = "Notula dan transkrip sebagai Markdown; ke mana pun folder disinkronkan, keduanya ikut";
+"位置" = "Lokasi";
+"以前的会议" = "Rapat sebelumnya";
+"还有 %lld 场没存" = "%lld belum disimpan";
+"正在确认能写入 %@…" = "Memeriksa apakah Juru bisa menulis ke %@…";
+"Obsidian 库" = "Vault Obsidian";
+"更改…" = "Ubah…";
+"也存一份" = "Simpan juga";
+"其他文件夹…" = "Folder lain…";
+"没有权限写入 %@" = "Tidak diizinkan menulis ke %@";
+"找不到 %@" = "%@ tidak ditemukan";
+"接上或换个文件夹后自动补存" = "Disimpan saat folder tersedia lagi, atau pilih folder lain";
+"没存上" = "Tidak tersimpan";
+"%lld 场会议没存上，允许后自动补存" = "%lld rapat tidak tersimpan; akan disimpan setelah diizinkan";
+"Obsidian 库「%@」" = "Vault Obsidian “%@”";
+"在库里新建 Cicada 文件夹" = "Folder Juru baru di dalamnya";
+"存到哪里" = "Simpan ke mana";
+"存到这里" = "Simpan di sini";
+"会后把纪要和文字记录存成 Markdown 到这里" = "Setelah setiap rapat, notula dan transkrip disimpan di sini sebagai Markdown";
+"已存到 %@ ·" = "Disimpan ke %@ ·";
+"没存到文件夹 ·" = "Tidak tersimpan ke folder ·";
+"整理好后存到 %@" = "Disimpan ke %@ setelah notula siap";
+
+/* Voiceprint memory */
+"知道了" = "OK";
+
+/* iOS: first launch and import */
+"下载" = "Unduh";
+"播放示例" = "Putar contoh";
+"停止" = "Hentikan";
+
+/* iOS: playback */
+"本场 %lld / %lld" = "Rapat ini %lld / %lld";

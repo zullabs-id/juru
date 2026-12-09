@@ -21,15 +21,20 @@ public static class Strings
     {
         var ui = language ?? CultureInfo.CurrentUICulture.Name;
         var head = ui.Split('-')[0];
-        Language = head is "en" or "ja" or "ko" ? head : "zh-Hans";
-        Culture = CultureInfo.GetCultureInfo(Language switch { "en" => "en-US", "ja" => "ja-JP", "ko" => "ko-KR", _ => "zh-CN" });
+        Language = head switch { "en" or "ja" or "ko" or "id" => head, "zh" => "zh-Hans", _ => "en" };
+        Culture = CultureInfo.GetCultureInfo(Language switch { "en" => "en-US", "ja" => "ja-JP", "ko" => "ko-KR", "id" => "id-ID", _ => "zh-CN" });
         table = [];
-        foreach (var name in new[] { "Localizable.strings", "Windows.strings" })
+        plurals = [];
+        foreach (var lang in Language == "id" ? new[] { "en", "id" } : new[] { Language })
         {
-            if (read($"{Language}.lproj/{name}") is not { } text) continue;
-            foreach (var (k, v) in Parse(text)) table[k] = v;
+            foreach (var name in new[] { "Localizable.strings", "Windows.strings" })
+            {
+                if (read($"{lang}.lproj/{name}") is not { } text) continue;
+                foreach (var (k, v) in Parse(text)) if (v.Length > 0) table[k] = v;
+            }
+            if (lang == Language && read($"{lang}.lproj/Localizable.stringsdict") is { } dict)
+                foreach (var (k, v) in ParsePlurals(dict)) plurals[k] = v;
         }
-        plurals = read($"{Language}.lproj/Localizable.stringsdict") is { } dict ? ParsePlurals(dict) : [];
     }
 
     static string Category(object? n) =>

@@ -55,6 +55,15 @@ public sealed class AppSettings
     public AIConfig AIConfig() => Cicada.AIConfig.From(this);
     [JsonIgnore] public string NotesCode => NotesLanguage == "system" ? TargetCode : NotesLanguage;
 
+    public void ChooseUiLanguage(string ui)
+    {
+        UiLanguage = ui;
+        if (ui == "system") return;
+        var code = Languages.FromSystem(ui);
+        if (Target == "system" && Languages.Targets.Any(t => t.Code == code)) Target = code;
+        if (SpeakFrom == "system" && Languages.Sources.Any(s => s.Code == code)) SpeakFrom = code;
+    }
+
     public static AppSettings Load()
     {
         try

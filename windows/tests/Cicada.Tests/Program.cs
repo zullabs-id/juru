@@ -2483,6 +2483,18 @@ static class Tests
         finally { LingClient.Spacing = old; }
     }
 
+    public static void AFreshInstallStartsOnGeminiAndKeepsAnEarlierChoice()
+    {
+        File.Delete(Paths.Settings);
+        Equal("gemini", AppSettings.Load().AiProvider, "a fresh install");
+        Equal("https://aistudio.google.com/apikey", AIProvider.Named(AppSettings.Load().AiProvider).Site, "where its key comes from");
+        new AppSettings { AiProvider = "ling" }.Save();
+        Equal("ling", AppSettings.Load().AiProvider, "someone already on Ling");
+        File.WriteAllText(Paths.Settings, "{\"target\":\"id\"}");
+        Equal("ling", AppSettings.Load().AiProvider, "settings from before the choice was saved");
+        File.Delete(Paths.Settings);
+    }
+
     public static void SettingsKeepTheServiceAcrossARestart()
     {
         new AppSettings { AiProvider = "zenmux", AiHearModels = { ["zenmux"] = "bytedance/doubao-seed-2.0-mini" } }.Save();

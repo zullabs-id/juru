@@ -14,7 +14,8 @@ is in `windows/`; the rest of this repository is Cicada as published upstream.
 
 - Indonesian interface, subtitles and speech, used by default when Windows is
   in English but set to the Indonesia region (English stays available).
-- Google Gemini as an AI service, with a key from Google AI Studio.
+- Google Gemini as an AI service, with a key from Google AI Studio; a new
+  install starts on it (Ling and the others stay available).
 - No update checks and no meeting sharing: Juru talks to no Zul Labs server.
 - Notes and subtitles show in screenshots and screen sharing by default,
   marked as visible to the other side. Juru is a translation aid, not a way to
@@ -84,6 +85,9 @@ dwibahasa.
 - Tampilan otomatis berbahasa Indonesia bila wilayah Windows diatur ke
   Indonesia, walaupun Windows berbahasa Inggris. Bahasa lain dapat dipilih di
   Pengaturan.
+- Pemasangan baru langsung memakai Google Gemini: kunci gratis dibuat di
+  Google AI Studio, tanpa mendaftar Ling. Ling dan layanan lain tetap bisa
+  dipilih.
 - Mulai bersama Windows mati sampai Anda menyalakannya.
 
 Kontak: admin@zullabs.co.id

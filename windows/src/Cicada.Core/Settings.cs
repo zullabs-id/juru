@@ -64,14 +64,16 @@ public sealed class AppSettings
         if (SpeakFrom == "system" && Languages.Sources.Any(s => s.Code == code)) SpeakFrom = code;
     }
 
+    public const string FirstProvider = "gemini";
+
     public static AppSettings Load()
     {
         try
         {
             if (File.Exists(Paths.Settings) && Json.Read<AppSettings>(File.ReadAllText(Paths.Settings)) is { } s) return s;
         }
-        catch (Exception e) { Log.Debug($"settings: unreadable, defaults used ({e.GetType().Name})"); }
-        return new AppSettings();
+        catch (Exception e) { Log.Debug($"settings: unreadable, defaults used ({e.GetType().Name})"); return new AppSettings(); }
+        return new AppSettings { AiProvider = FirstProvider };
     }
 
     public void Save()

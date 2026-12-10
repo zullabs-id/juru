@@ -5,10 +5,10 @@ Juru listens to what your computer plays (Zoom, Google Meet, Teams, a video),
 shows bilingual subtitles and live notes, and keeps each meeting as a record.
 
 Juru is a modified version of [Cicada (知了)](https://github.com/wquguru/cicada)
-by wquguru and contributors, used under the Apache License 2.0. It is made by
-[Zul Labs](https://zullabs.co.id) (PT Zul Labs Teknologi) and is not affiliated
-with or endorsed by the Cicada project. The Windows app is in `windows/`; the
-rest of this repository is Cicada as published upstream.
+by wquguru and contributors, used under the Apache License 2.0. It is modified
+and maintained by [Zul Labs](https://zullabs.co.id) (PT Zul Labs Teknologi)
+and is not affiliated with or endorsed by the Cicada project. The Windows app
+is in `windows/`; the rest of this repository is Cicada as published upstream.
 
 ## What Juru changes
 
@@ -51,6 +51,16 @@ dotnet publish windows/src/Cicada -c Release -r win-x64 -o windows/build/Juru-wi
 
 Run `windows/build/Juru-win-x64/Juru.exe` to install Juru for your Windows user.
 
+## Credits
+
+- [Cicada](https://github.com/wquguru/cicada) by wquguru and contributors,
+  Apache License 2.0: almost all of Juru's code and design.
+- Speaker identification uses the [WeSpeaker](https://github.com/wenet-e2e/wespeaker)
+  ResNet34-LM voiceprint model, trained on VoxCeleb and licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Cicada project
+  compressed it for Windows (`windows/scripts/compress-voiceprint.py`); it ships
+  inside `Juru.exe`.
+
 ---
 
 ## Bahasa Indonesia
@@ -61,7 +71,11 @@ Windows, dalam Bahasa Indonesia. Juru mendengar suara yang diputar komputer
 dwibahasa.
 
 - Berbasis [Cicada](https://github.com/wquguru/cicada) karya wquguru
-  (Apache-2.0). Dibuat oleh Zul Labs, tidak berafiliasi dengan proyek Cicada.
+  (Apache-2.0). Dimodifikasi dan dirawat oleh Zul Labs, tidak berafiliasi
+  dengan proyek Cicada.
+- Identifikasi pembicara memakai model sidik suara
+  [WeSpeaker](https://github.com/wenet-e2e/wespeaker) (CC BY 4.0), yang
+  dikompres oleh proyek Cicada.
 - Audio rapat dikirim ke layanan AI pilihan Anda dengan kunci Anda sendiri.
   Zul Labs tidak menjalankan server apa pun untuk Juru.
 - Jendela notula terlihat saat berbagi layar secara bawaan: Juru alat bantu

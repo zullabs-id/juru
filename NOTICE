@@ -63,3 +63,13 @@ Files added by Zul Labs:
   NOTICE
   Resources/id.lproj/Localizable.strings
   windows/src/Cicada/Strings/id.lproj/Windows.strings
+
+Third-party material in the Windows app:
+
+  windows/src/Cicada/Assets/voiceprint.onnx, used for speaker
+  identification and built into Juru.exe, is the WeSpeaker ResNet34-LM
+  voiceprint model (https://github.com/wenet-e2e/wespeaker), trained on
+  VoxCeleb and licensed under Creative Commons Attribution 4.0
+  International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
+  The Cicada project compressed it with
+  windows/scripts/compress-voiceprint.py; Juru uses that file unchanged.

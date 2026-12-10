@@ -17,7 +17,7 @@ sealed class SetupWindow : Window
     Phase phase;
     int done;
     string? error;
-    bool startMenu = true, autoStart = true, keepRecords = true;
+    bool startMenu = true, autoStart = false, keepRecords = true;
     bool busy;
     readonly ContentControl body = new();
     readonly DispatcherTimer poll = new() { Interval = TimeSpan.FromSeconds(2) };

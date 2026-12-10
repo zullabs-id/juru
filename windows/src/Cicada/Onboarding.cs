@@ -18,7 +18,7 @@ sealed class Onboarding : Window
     readonly DispatcherTimer meter = new() { Interval = TimeSpan.FromMilliseconds(80) };
     readonly double[] levels = new double[9];
     double level, peak;
-    bool autoStart = true, playing;
+    bool autoStart = false, playing;
     bool? speakBefore;
     readonly PasswordBox keyBox = new() { FontSize = 14, MinHeight = 34, VerticalContentAlignment = VerticalAlignment.Center };
     readonly TextBox keyText = new() { FontSize = 14, MinHeight = 34, VerticalContentAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };

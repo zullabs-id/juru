@@ -19,7 +19,7 @@ public static class Strings
 
     public static void Load(Func<string, string?> read, string? language = null)
     {
-        var ui = language ?? CultureInfo.CurrentUICulture.Name;
+        var ui = language ?? Languages.SystemUi;
         var head = ui.Split('-')[0];
         Language = head switch { "en" or "ja" or "ko" or "id" => head, "zh" => "zh-Hans", _ => "en" };
         Culture = CultureInfo.GetCultureInfo(Language switch { "en" => "en-US", "ja" => "ja-JP", "ko" => "ko-KR", "id" => "id-ID", _ => "zh-CN" });

@@ -702,6 +702,31 @@ static class Tests
         Equal(800, Translator.HearTokens(30), "capped");
     }
 
+    public static void AnEnglishWindowsInIndonesiaGetsIndonesian()
+    {
+        Equal("id-ID", Languages.ForRegion("en-US", "ID"), "English Windows in Indonesia");
+        Equal("id-ID", Languages.ForRegion("en-ID", "id"), "English (Indonesia)");
+        Equal("en-GB", Languages.ForRegion("en-GB", "GB"), "English Windows elsewhere");
+        Equal("ja-JP", Languages.ForRegion("ja-JP", "ID"), "a Japanese Windows in Indonesia stays Japanese");
+        Equal("en-US", Languages.ForRegion("en-US", null), "no region");
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+            Languages.HomeRegion = "ID";
+            Equal("id-ID", Languages.SystemUi, "the system language");
+            Equal("id", new AppSettings().TargetCode, "subtitles in Indonesian");
+            Strings.Load(_ => null);
+            Equal("id", Strings.Language, "the app in Indonesian");
+        }
+        finally
+        {
+            Languages.HomeRegion = null;
+            System.Globalization.CultureInfo.CurrentUICulture = culture;
+            Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), "zh-Hans");
+        }
+    }
+
     public static void NormalizesLanguages()
     {
         Equal("zh-CN", Languages.Normalize("zh-Hans", "en"), "zh-Hans");

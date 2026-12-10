@@ -11,8 +11,9 @@ Changes made by Zul Labs, starting from Cicada v1.11.0 (Windows port):
 - Named Juru, with its own icon, install folder, data folder, uninstall
   entry, single-instance mutex, startup entry and shortcut, so it
   installs and runs next to Cicada.
-- Indonesian user interface; text not yet translated falls back to
-  English.
+- Indonesian user interface, shown by default when Windows is in
+  English and its region is Indonesia (subtitles and speech follow);
+  text not yet translated falls back to English.
 - Google Gemini as an AI service (a key from Google AI Studio), through
   Google's OpenAI-compatible API.
 - Update checks and meeting sharing stay off unless JURU_UPDATE_FEED or
@@ -34,6 +35,7 @@ Files changed by Zul Labs:
   windows/src/Cicada.Core/Settings.cs
   windows/src/Cicada.Core/Setup.cs
   windows/src/Cicada.Core/Share.cs
+  windows/src/Cicada.Core/Speak.cs
   windows/src/Cicada.Core/Strings.cs
   windows/src/Cicada.Core/Support.cs
   windows/src/Cicada.Core/Translator.cs
@@ -54,6 +56,7 @@ Files changed by Zul Labs:
   windows/src/Cicada/Strings/en.lproj/Windows.strings
   windows/src/Cicada/Strings/ja.lproj/Windows.strings
   windows/src/Cicada/Strings/ko.lproj/Windows.strings
+  windows/src/Cicada/TrayFlyout.cs
   windows/src/Cicada/Ui.cs
   windows/src/Cicada/app.manifest
   windows/tests/Cicada.Tests/Program.cs

@@ -14,6 +14,7 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        Languages.HomeRegion = Native.HomeRegion();
         Paths.Dev = Paths.Dev || args.Contains("--dev");
         if (!Paths.Dev)
         {

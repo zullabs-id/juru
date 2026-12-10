@@ -91,7 +91,7 @@ public sealed class SpeakEngine
         this.roomLanguage = roomLanguage; this.openMeeting = openMeeting; this.systemVoice = systemVoice;
     }
 
-    public string MyLanguage => settings.SpeakFrom == "system" ? Languages.FromSystem(System.Globalization.CultureInfo.CurrentUICulture.Name) : settings.SpeakFrom;
+    public string MyLanguage => settings.SpeakFrom == "system" ? Languages.FromSystem(Languages.SystemUi) : settings.SpeakFrom;
 
     public string Target => TargetFor(settings.SpeakTo, roomLanguage(), MyLanguage);
 

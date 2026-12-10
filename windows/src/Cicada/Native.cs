@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -15,8 +16,15 @@ static class Native
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
     [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint affinity);
     [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetUserDefaultGeoName(StringBuilder name, int count);
 
     public static void LetOthersTakeForeground() => AllowSetForegroundWindow(-1);
+
+    public static string? HomeRegion()
+    {
+        try { var name = new StringBuilder(16); return GetUserDefaultGeoName(name, name.Capacity) > 0 ? name.ToString() : null; }
+        catch { return null; }
+    }
 
     public static void MakeNonActivating(Window window)
     {

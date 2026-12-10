@@ -44,6 +44,13 @@ public sealed record Lang(string Name, string Code);
 
 public static class Languages
 {
+    public static string? HomeRegion { get; set; }
+
+    public static string SystemUi => ForRegion(CultureInfo.CurrentUICulture.Name, HomeRegion);
+
+    public static string ForRegion(string ui, string? region) =>
+        ui.Split('-')[0] == "en" && string.Equals(region, "ID", StringComparison.OrdinalIgnoreCase) ? "id-ID" : ui;
+
     public static readonly Lang[] Sources =
     [
         new("English", "en"), new("Bahasa Indonesia", "id"), new("日本語", "ja"), new("中文", "zh-CN"), new("한국어", "ko"),

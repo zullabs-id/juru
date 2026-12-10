@@ -254,7 +254,7 @@ sealed partial class SettingsWindow : Window
             Ui.Choice(voices, chosen, v => { s.SpeakVoices[VoiceCatalog.Key(target)] = v; previewNote = null; Save(); Render(); }, 280),
             Ui.Button(app.Previewing ? L("停止") : L("试听"), () => { if (app.Previewing) app.StopPreview(); else _ = RunPreview(); }, height: 32));
         var note = previewNote ?? (voices.Count == 0 ? PreviewNote(Controller.PreviewResult.NoVoice, target) : null);
-        var mine = Languages.Sources.FirstOrDefault(x => x.Code == Languages.FromSystem(System.Globalization.CultureInfo.CurrentUICulture.Name))?.Name ?? "";
+        var mine = Languages.Sources.FirstOrDefault(x => x.Code == Languages.FromSystem(Languages.SystemUi))?.Name ?? "";
         var key = PushToTalk.Current;
         FrameworkElement keyControl = choosingKey ? ChoosingKeyBox()
             : Ui.Row(10, Ui.Keycap(PushToTalk.Label, big: true), Ui.Button(L("更改"), StartChoosingKey, height: 32));

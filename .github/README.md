@@ -12,7 +12,8 @@ is in `windows/`; the rest of this repository is Cicada as published upstream.
 
 ## What Juru changes
 
-- Indonesian interface, subtitles and speech (English stays available).
+- Indonesian interface, subtitles and speech, used by default when Windows is
+  in English but set to the Indonesia region (English stays available).
 - Google Gemini as an AI service, with a key from Google AI Studio.
 - No update checks and no meeting sharing: Juru talks to no Zul Labs server.
 - Notes and subtitles show in screenshots and screen sharing by default,
@@ -80,6 +81,9 @@ dwibahasa.
   Zul Labs tidak menjalankan server apa pun untuk Juru.
 - Jendela notula terlihat saat berbagi layar secara bawaan: Juru alat bantu
   bahasa, bukan alat untuk menyembunyikan bantuan dari lawan bicara.
+- Tampilan otomatis berbahasa Indonesia bila wilayah Windows diatur ke
+  Indonesia, walaupun Windows berbahasa Inggris. Bahasa lain dapat dipilih di
+  Pengaturan.
 - Mulai bersama Windows mati sampai Anda menyalakannya.
 
 Kontak: admin@zullabs.co.id

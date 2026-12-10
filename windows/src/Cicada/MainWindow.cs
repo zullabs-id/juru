@@ -280,7 +280,7 @@ sealed class MainWindow : Window
     {
         var s = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 480, Margin = new Thickness(24, 40, 24, 60) };
         var mark = AppIcon.Small(72);
-        mark.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(0xE8, 0x55, 0x2B), Opacity = 0.25, BlurRadius = 26, ShadowDepth = 8, Direction = 270 };
+        mark.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(0x00, 0xE5, 0xC7), Opacity = 0.25, BlurRadius = 26, ShadowDepth = 8, Direction = 270 };
         s.Children.Add(mark);
         var left = app.SetupLeft;
         var title = Ui.Text(left > 0 ? LF("还差 %@ 步就能用", left) : L("还没有会议"), 26, Palette.Ink, FontWeights.Bold, wrap: false);

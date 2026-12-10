@@ -21,6 +21,8 @@ Changes made by Zul Labs, starting from Cicada v1.11.0 (Windows port):
   marked as visible to the other side; a setting hides them.
 - Switches and links report their state to screen readers
   (UI Automation).
+- Starting with Windows is off until the user turns it on, in setup or
+  in Settings.
 
 Files changed by Zul Labs:
 
@@ -47,6 +49,7 @@ Files changed by Zul Labs:
   windows/src/Cicada/Onboarding.cs
   windows/src/Cicada/Platform.cs
   windows/src/Cicada/SettingsWindow.cs
+  windows/src/Cicada/SetupWindow.cs
   windows/src/Cicada/Speaking.cs
   windows/src/Cicada/Strings/en.lproj/Windows.strings
   windows/src/Cicada/Strings/ja.lproj/Windows.strings

@@ -39,7 +39,13 @@ Windows 10 version 2004 or later, x64. An API key for one AI service.
 
 ## Download
 
-Signed releases are coming. Until then, build from source.
+Download `Juru-<version>-Windows-x64.exe` from the
+[latest release](https://github.com/zullabs-id/juru/releases/latest) and open
+it. It installs for your Windows user, without administrator rights; its
+SHA-256 is in the release's `checksums.txt`.
+
+The installer is not code-signed yet, so Windows SmartScreen may say
+"Windows protected your PC". Choose More info › Run anyway.
 
 ## Build
 
@@ -89,5 +95,16 @@ dwibahasa.
   Google AI Studio, tanpa mendaftar Ling. Ling dan layanan lain tetap bisa
   dipilih.
 - Mulai bersama Windows mati sampai Anda menyalakannya.
+
+Cara memasang:
+
+1. Unduh `Juru-<versi>-Windows-x64.exe` dari
+   [rilis terbaru](https://github.com/zullabs-id/juru/releases/latest).
+2. Buka berkasnya. Bila muncul "Windows protected your PC", pilih
+   More info › Run anyway (penginstal belum ditandatangani).
+3. Klik Instal. Tidak perlu hak administrator.
+4. Ikuti Siapkan Juru: tempel kunci Google Gemini dari
+   [Google AI Studio](https://aistudio.google.com/apikey), lalu coba rapat
+   contoh.
 
 Kontak: admin@zullabs.co.id

@@ -16,6 +16,9 @@ is in `windows/`; the rest of this repository is Cicada as published upstream.
   in English but set to the Indonesia region (English stays available).
 - Google Gemini as an AI service, with a key from Google AI Studio; a new
   install starts on it (Ling and the others stay available).
+- Interpreting in a natural Gemini voice with the same free key: hold right
+  Ctrl, speak Indonesian, and the meeting hears English through the VB-CABLE
+  virtual microphone. If the Gemini voice fails, the Windows voice speaks.
 - No update checks and no meeting sharing: Juru talks to no Zul Labs server.
 - Notes and subtitles show in screenshots and screen sharing by default,
   marked as visible to the other side. Juru is a translation aid, not a way to
@@ -36,6 +39,8 @@ The full list of changed files is in [NOTICE](../NOTICE).
 ## Requirements
 
 Windows 10 version 2004 or later, x64. An API key for one AI service.
+Interpreting also needs the free VB-CABLE driver, which Juru downloads from
+VB-Audio and installs with your permission (administrator rights).
 
 ## Download
 
@@ -94,6 +99,10 @@ dwibahasa.
 - Pemasangan baru langsung memakai Google Gemini: kunci gratis dibuat di
   Google AI Studio, tanpa mendaftar Ling. Ling dan layanan lain tetap bisa
   dipilih.
+- Penerjemahan lisan dengan suara Gemini yang alami, memakai kunci gratis yang
+  sama: tahan Ctrl kanan, bicara Bahasa Indonesia, peserta rapat mendengar
+  Bahasa Inggris lewat mikrofon virtual VB-CABLE (dipasang Juru dengan izin
+  administrator). Bila suara Gemini gagal, suara Windows yang bicara.
 - Mulai bersama Windows mati sampai Anda menyalakannya.
 
 Cara memasang:

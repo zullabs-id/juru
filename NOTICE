@@ -17,6 +17,9 @@ Changes made by Zul Labs, starting from Cicada v1.11.0 (Windows port):
 - Google Gemini as an AI service (a key from Google AI Studio), through
   Google's OpenAI-compatible API; a new install starts on it, and Ling and
   the other services stay one click away.
+- Interpreting speaks in a natural Gemini voice with the same key, through
+  Google's own speech API (Gemini text-to-speech); the Windows voice
+  takes over when it fails.
 - Update checks and meeting sharing stay off unless JURU_UPDATE_FEED or
   JURU_SHARE_SERVER names a server.
 - Notes and subtitles show in screenshots and screen sharing by default,

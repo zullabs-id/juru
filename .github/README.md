@@ -18,7 +18,9 @@ is in `windows/`; the rest of this repository is Cicada as published upstream.
   install starts on it (Ling and the others stay available).
 - Interpreting in a natural Gemini voice with the same free key: hold right
   Ctrl, speak Indonesian, and the meeting hears English through the VB-CABLE
-  virtual microphone. If the Gemini voice fails, the Windows voice speaks.
+  virtual microphone. Google's free tier voices only about 10 to 15 sentences
+  a day (it resets at midnight Pacific time); after that, or when the Gemini
+  voice fails, the Windows voice speaks.
 - No update checks and no meeting sharing: Juru talks to no Zul Labs server.
 - Notes and subtitles show in screenshots and screen sharing by default,
   marked as visible to the other side. Juru is a translation aid, not a way to
@@ -102,7 +104,9 @@ dwibahasa.
 - Penerjemahan lisan dengan suara Gemini yang alami, memakai kunci gratis yang
   sama: tahan Ctrl kanan, bicara Bahasa Indonesia, peserta rapat mendengar
   Bahasa Inggris lewat mikrofon virtual VB-CABLE (dipasang Juru dengan izin
-  administrator). Bila suara Gemini gagal, suara Windows yang bicara.
+  administrator). Kuota gratis Google hanya sekitar 10–15 kalimat suara per
+  hari (pulih pukul 15.00 WIB); setelah habis, atau bila suara Gemini gagal,
+  suara Windows yang bicara.
 - Mulai bersama Windows mati sampai Anda menyalakannya.
 
 Cara memasang:

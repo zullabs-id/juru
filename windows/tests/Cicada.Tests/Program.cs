@@ -2062,13 +2062,16 @@ static class Tests
         Equal(0.1, AIProvider.ZenMux.Spacing, "the aggregators'");
     }
 
-    public static void GoogleGeminiListensAndTranslatesWithoutVoices()
+    public static void GoogleGeminiListensTranslatesAndSpeaks()
     {
         var c = new AppSettings { AiProvider = "gemini" }.AIConfig();
         Equal("https://generativelanguage.googleapis.com/v1beta/openai/", c.Base, "Google's OpenAI-compatible address");
         Equal(("gemini-3.5-flash-lite", "gemini-3.5-flash-lite"), (c.HearModel, c.TextModel), "one model hears and translates");
         Equal(c.Base, c.HearBase, "hears at the same address");
-        Check(!c.HasVoices && c.Voices.Count == 0, "no voices");
+        Check(c.HasVoices && c.VoiceModel == "gemini-3.8-flash-lite-tts" && c.VoiceBase == c.Base, "speaks with the faster free voice model");
+        Equal("Kore,Aoede,Charon,Puck", string.Join(",", c.Voices.Select(v => v.Id)), "Gemini's voices");
+        Equal("gemini-3.8-flash-tts", new AppSettings { AiProvider = "gemini", AiVoiceModels = { ["gemini"] = "gemini-3.8-flash-tts" } }.AIConfig().VoiceModel, "a chosen voice model");
+        Equal("https://generativelanguage.googleapis.com/v1beta/interactions", LingClient.GeminiSpeechUrl(c.VoiceBase!).ToString(), "voices come from Google's own address");
         Equal("Google Gemini", c.Name, "named");
         Equal("gemini-4-hydrogen", new AppSettings { AiProvider = "gemini", AiModels = { ["gemini"] = "gemini-4-hydrogen" } }.AIConfig().TextModel, "a chosen model");
         Check(AIProvider.GoogleAI.Takes("AIzaSyAbc") && AIProvider.GoogleAI.Takes("AQ.Ab8Abc"), "either kind of Google key");
@@ -2984,6 +2987,63 @@ static class Tests
             (ling, _) = Using(one, "custom", s: new AppSettings { AiCustomBase = "https://x.example/v1", AiModels = { ["custom"] = "m" }, AiVoiceModels = { ["custom"] = "kokoro" }, AiCustomVoice = "af_heart" });
             Equal("7,0,8,0", await Joined(ling.Speech("Hi", "af_heart")), "JSON WAV");
             Equal("7,0,8,0", string.Join(",", LingClient.PcmFromWav(wav)), "the data chunk");
+        }
+        finally { LingClient.Spacing = old; }
+    }
+
+    public static async Task GeminiSpeaksFromGooglesOwnAddress()
+    {
+        var old = LingClient.Spacing; LingClient.Spacing = 0;
+        try
+        {
+            static HttpResponseMessage Events(params string[] events) => new(HttpStatusCode.OK)
+            {
+                Content = new StringContent(string.Concat(events.Select(e => "data: " + e + "\n\n")), System.Text.Encoding.UTF8, "text/event-stream"),
+            };
+            const string created = "{\"event_type\":\"interaction.created\",\"interaction\":{\"id\":\"v1_x\",\"status\":\"in_progress\"}}";
+            const string start = "{\"event_type\":\"step.start\",\"index\":0,\"step\":{\"type\":\"model_output\"}}";
+            const string first = "{\"event_type\":\"step.delta\",\"index\":0,\"delta\":{\"type\":\"audio\",\"mime_type\":\"audio/l16\",\"data\":\"AQACAA==\"}}";
+            const string second = "{\"event_type\":\"step.delta\",\"index\":0,\"delta\":{\"type\":\"audio\",\"data\":\"AwAEAA==\"}}";
+            const string words = "{\"event_type\":\"step.delta\",\"index\":0,\"delta\":{\"type\":\"text\",\"text\":\"Hello\"}}";
+            const string completed = "{\"event_type\":\"interaction.completed\",\"interaction\":{\"status\":\"completed\",\"steps\":[{\"type\":\"model_output\",\"content\":[{\"type\":\"audio\",\"data\":\"AQACAAMABAA=\"}]}]}}";
+            var sse = new Service((_, _) => Events(created, start, first, words, second, "{\"event_type\":\"step.stop\",\"index\":0}", completed));
+            var (ling, _) = Using(sse, "gemini", key: "AIzaSyTest0000");
+            Equal("1,0,2,0,3,0,4,0", await Joined(ling.Speech("Hello", "Puck", "ja")), "streamed audio, not again at the end");
+            Equal("https://generativelanguage.googleapis.com/v1beta/interactions", sse.Sent[0].url, "Google's own address");
+            Equal("x-goog-api-key AIzaSyTest0000", sse.Auth[0], "Google's own header");
+            var b = JsonNode.Parse(sse.Sent[0].body)!;
+            Equal(("gemini-3.8-flash-lite-tts", true, "audio"), (b["model"]!.GetValue<string>(), b["stream"]!.GetValue<bool>(), b["response_format"]!["type"]!.GetValue<string>()), "body");
+            var said = b["input"]![0]!;
+            Equal(("user_input", "text", "Hello"), (said["type"]!.GetValue<string>(), said["content"]![0]!["type"]!.GetValue<string>(), said["content"]![0]!["text"]!.GetValue<string>()), "the words to say");
+            Equal(LingClient.GeminiStyle, said["content"]![0]!["annotations"]![0]!["style"]!.GetValue<string>(), "said as in a meeting");
+            Equal("Puck", b["generation_config"]!["speech_config"]![0]!["voice"]!.GetValue<string>(), "the chosen voice");
+            Check(b["voice"] is null && b["language_id"] is null, "nothing of the other services' shape");
+            await Joined(ling.Speech("Hello", "US_Emma"));
+            Equal("Kore", JsonNode.Parse(sse.Sent[1].body)!["generation_config"]!["speech_config"]![0]!["voice"]!.GetValue<string>(), "an unknown voice: the first one");
+
+            (ling, _) = Using(new Service((_, _) => Events(created, completed)), "gemini", key: "AIzaSyTest0000");
+            Equal("1,0,2,0,3,0,4,0", await Joined(ling.Speech("Hi", null)), "audio only at the end");
+
+            var wav = Wav.Bytes([7, 8], 24000);
+            var unary = $"{{\"steps\":[{{\"type\":\"model_output\",\"content\":[{{\"type\":\"audio\",\"mime_type\":\"audio/wav\",\"data\":\"{Convert.ToBase64String(wav)}\"}}]}}]}}";
+            (ling, _) = Using(new Service((_, _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(unary, System.Text.Encoding.UTF8, "application/json") }), "gemini", key: "AIzaSyTest0000");
+            Equal("7,0,8,0", await Joined(ling.Speech("Hi", null)), "a whole WAV reply");
+
+            (ling, _) = Using(new Service((_, _) => Events(created, "{\"event_type\":\"error\",\"error\":{\"code\":\"not_found\",\"message\":\"no\"}}", first)), "gemini", key: "AIzaSyTest0000");
+            try { await Joined(ling.Speech("Hi", null)); throw new Exception("no failure"); }
+            catch (LingException e) { Equal(LingException.Kind.Parse, e.Failure, "an error event ends it without audio"); }
+
+            const string refused = "{\"error\":{\"code\":400,\"message\":\"API key not valid. Please pass a valid API key.\",\"status\":\"INVALID_ARGUMENT\"}}";
+            (ling, _) = Using(new Service((_, _) => Status(400, refused)), "gemini", key: "AIzaSyTest0000");
+            try { await Joined(ling.Speech("Hi", null)); throw new Exception("no failure"); }
+            catch (LingException e) { Equal(LingException.Kind.InvalidKey, e.Failure, "a refused key"); }
+            (ling, _) = Using(new Service((_, _) => Status(400, "{\"error\":{\"code\":400,\"message\":\"Invalid JSON payload received.\"}}")), "gemini", key: "AIzaSyTest0000");
+            try { await Joined(ling.Speech("Hi", null)); throw new Exception("no failure"); }
+            catch (LingException e) { Equal((LingException.Kind.Http, 400), (e.Failure, e.Status), "a bad request, not a bad key"); }
+
+            Check(LingClient.GeminiSpeechChunk(": keep-alive", out var done) is null && !done, "keep-alive");
+            Check(LingClient.GeminiSpeechChunk("data:{oops", out done) is null && !done, "noise");
+            Check(LingClient.GeminiSpeechChunk("data: " + words, out done) is null && !done, "text isn't audio");
         }
         finally { LingClient.Spacing = old; }
     }

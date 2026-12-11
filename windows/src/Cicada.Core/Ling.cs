@@ -609,11 +609,13 @@ public sealed class LingClient
         var body = SpeechBody(c, text, voice, languageId, reference);
         await Acquire(GateFor(c.VoiceBase), Priority.Speak, c.Provider.Spacing, cancel);
         var started = DateTime.UtcNow;
-        using var req = new HttpRequestMessage(HttpMethod.Post, new Uri(new Uri(c.VoiceBase!), "audio/speech"))
+        var gemini = c.Provider.Id == "gemini";
+        using var req = new HttpRequestMessage(HttpMethod.Post, gemini ? GeminiSpeechUrl(c.VoiceBase!) : new Uri(new Uri(c.VoiceBase!), "audio/speech"))
         {
             Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
         };
-        if (k.Length > 0) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", k);
+        if (gemini) Authorize(req, k, googleHeader: true);
+        else if (k.Length > 0) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", k);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         cts.CancelAfter(TimeSpan.FromSeconds(reference is not null && c.IsLing ? 30 : 20));
         HttpResponseMessage res;
@@ -629,7 +631,15 @@ public sealed class LingClient
                     Observe(new LingException(LingException.Kind.InvalidKey), 0, audio: false);
                     throw new LingException(LingException.Kind.InvalidKey);
                 case HttpStatusCode.TooManyRequests: throw new LingException(LingException.Kind.RateLimited);
-                default: Log.Debug($"ai {c.Provider.Id}: voice HTTP {(int)res.StatusCode}"); throw new LingException(LingException.Kind.Http, (int)res.StatusCode);
+                default:
+                    var why = gemini ? await ErrorText(res, cts.Token) : "";
+                    if (gemini && res.StatusCode == HttpStatusCode.BadRequest && GoogleKeyRefused(why))
+                    {
+                        Observe(new LingException(LingException.Kind.InvalidKey), 0, audio: false);
+                        throw new LingException(LingException.Kind.InvalidKey);
+                    }
+                    Log.Debug($"ai {c.Provider.Id}: voice HTTP {(int)res.StatusCode}{(why.Length == 0 ? "" : ": " + why[..Math.Min(why.Length, 300)].ReplaceLineEndings(" "))}");
+                    throw new LingException(LingException.Kind.Http, (int)res.StatusCode);
             }
             var kind = res.Content.Headers.ContentType?.MediaType ?? "";
             var stream = await res.Content.ReadAsStreamAsync(cts.Token);
@@ -644,11 +654,15 @@ public sealed class LingClient
                     try { line = await reader.ReadLineAsync(cts.Token); }
                     catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new LingException(LingException.Kind.Timeout); }
                     if (line is null) break;
-                    var pcm = SpeechChunk(line, out var done);
+                    bool done;
+                    var pcm = gemini ? GeminiSpeechChunk(line, out done) : SpeechChunk(line, out done);
+                    if (pcm is not null && !(done && chunks > 0))
+                    {
+                        if (chunks++ == 0) Log.Debug($"ai {c.Provider.Id}: Speak first audio {(int)(DateTime.UtcNow - started).TotalMilliseconds} ms");
+                        yield return pcm;
+                    }
+                    else if (pcm is null && line.StartsWith("data:") && (other is null || line.Contains("\"error\""))) other = line;
                     if (done) break;
-                    if (pcm is null) { if (other is null && line.StartsWith("data:")) other = line; continue; }
-                    if (chunks++ == 0) Log.Debug($"ai {c.Provider.Id}: Speak first audio {(int)(DateTime.UtcNow - started).TotalMilliseconds} ms");
-                    yield return pcm;
                 }
                 if (chunks == 0)
                 {
@@ -661,11 +675,16 @@ public sealed class LingClient
                 string all;
                 try { all = await new StreamReader(stream).ReadToEndAsync(cts.Token); }
                 catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new LingException(LingException.Kind.Timeout); }
-                byte[] wav;
-                try { wav = Convert.FromBase64String(JsonNode.Parse(all)?["audio"]?.GetValue<string>() ?? throw new LingException(LingException.Kind.Parse)); }
+                byte[] pcm;
+                try
+                {
+                    var root = JsonNode.Parse(all);
+                    pcm = gemini ? GeminiAudio(root) ?? throw new LingException(LingException.Kind.Parse)
+                        : PcmFromWav(Convert.FromBase64String(root?["audio"]?.GetValue<string>() ?? throw new LingException(LingException.Kind.Parse)));
+                }
                 catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException) { throw new LingException(LingException.Kind.Parse); }
                 Log.Debug($"ai {c.Provider.Id}: Speak audio {(int)(DateTime.UtcNow - started).TotalMilliseconds} ms");
-                yield return PcmFromWav(wav);
+                yield return pcm;
             }
             else
             {
@@ -692,6 +711,7 @@ public sealed class LingClient
 
     public static JsonObject SpeechBody(AIConfig c, string text, string? voice, string? languageId, (string Audio, string Text)? reference = null)
     {
+        if (c.Provider.Id == "gemini") return GeminiSpeechBody(c, text, voice);
         var body = new JsonObject { ["model"] = c.VoiceModel, ["input"] = text, ["response_format"] = "pcm" };
         if (c.IsLing)
         {
@@ -707,6 +727,65 @@ public sealed class LingClient
             body["voice"] = voice is not null && ids.Contains(voice) ? voice : ids.FirstOrDefault() ?? c.CustomVoice ?? "Kore";
         }
         return body;
+    }
+
+    public const string GeminiStyle = "calm, natural and conversational, like a person talking in a meeting";
+
+    public static Uri GeminiSpeechUrl(string voiceBase) => new(new Uri(voiceBase), "../interactions");
+
+    static JsonObject GeminiSpeechBody(AIConfig c, string text, string? voice)
+    {
+        var ids = c.Voices.Select(v => v.Id).ToList();
+        var name = voice is not null && ids.Contains(voice) ? voice : ids.FirstOrDefault() ?? "Kore";
+        var spoken = new JsonObject
+        {
+            ["type"] = "text",
+            ["text"] = text,
+            ["annotations"] = new JsonArray(new JsonObject { ["type"] = "speech_metadata", ["style"] = GeminiStyle }),
+        };
+        return new JsonObject
+        {
+            ["model"] = c.VoiceModel,
+            ["input"] = new JsonArray(new JsonObject { ["type"] = "user_input", ["content"] = new JsonArray(spoken) }),
+            ["response_format"] = new JsonObject { ["type"] = "audio" },
+            ["generation_config"] = new JsonObject { ["speech_config"] = new JsonArray(new JsonObject { ["voice"] = name }) },
+            ["stream"] = true,
+        };
+    }
+
+    public static byte[]? GeminiSpeechChunk(string line, out bool done)
+    {
+        done = false;
+        if (!line.StartsWith("data:")) return null;
+        JsonNode? obj;
+        try { obj = JsonNode.Parse(line[5..]); } catch (JsonException) { return null; }
+        if (obj is not JsonObject) return null;
+        switch (Str(obj["event_type"]))
+        {
+            case "step.delta": return obj["delta"] is JsonObject d && Str(d["type"]) == "audio" ? GeminiPiece(d) : null;
+            case "interaction.completed": done = true; return GeminiAudio(obj["interaction"]);
+            case "error": done = true; return null;
+            default: return null;
+        }
+    }
+
+    public static byte[]? GeminiAudio(JsonNode? interaction)
+    {
+        if (interaction?["steps"] is not JsonArray steps) return null;
+        var all = new List<byte>();
+        foreach (var step in steps)
+            if (step?["content"] is JsonArray content)
+                foreach (var part in content)
+                    if (Str(part?["type"]) == "audio" && GeminiPiece(part) is { } pcm) all.AddRange(pcm);
+        return all.Count > 0 ? all.ToArray() : null;
+    }
+
+    static byte[]? GeminiPiece(JsonNode? part)
+    {
+        if (Str(part?["data"]) is not { Length: > 0 } b64) return null;
+        byte[] bytes;
+        try { bytes = Convert.FromBase64String(b64); } catch (FormatException) { return null; }
+        return Str(part?["mime_type"]) is { } m && m.Contains("wav") ? PcmFromWav(bytes) : bytes;
     }
 
     public void VoiceSpoke(bool ok)

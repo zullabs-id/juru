@@ -31,7 +31,8 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
         [new("google/gemini-3.8-flash-tts", "效果和价格最均衡"), new("google/gemini-3.8-flash-lite-tts", "更省")], Gemini);
 
     public static readonly AIProvider GoogleAI = new("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai/", "https://aistudio.google.com/apikey",
-        [new("gemini-3.5-flash-lite", "更快、更省"), new("gemini-4-hydrogen", "更准")], [new("gemini-3.5-flash-lite")], [], [], KeyPrefix: null);
+        [new("gemini-3.5-flash-lite", "更快、更省"), new("gemini-4-hydrogen", "更准")], [new("gemini-3.5-flash-lite")],
+        [new("gemini-3.8-flash-lite-tts", "更快、更省"), new("gemini-3.8-flash-tts", "更准")], Gemini, KeyPrefix: null);
 
     public static readonly AIProvider Custom = new("custom", "其他（兼容 OpenAI）", null, null, [], [], [], [], KeyPrefix: null);
 
